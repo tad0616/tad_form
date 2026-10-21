@@ -24,15 +24,18 @@
 
 <div id="save_msg"></div>
 <table class="table table-striped">
-    <tr>
-        <th nowrap><{$smarty.const._MD_TAD_FORM_COL_SORT}></th>
-        <th><{$smarty.const._MD_TAD_FORM_COL_TITLE}> (<{$smarty.const._MD_TAD_FORM_COL_DESCRIPT}>)</th>
-        <th><{$smarty.const._MD_TAD_FORM_COL_OPTIONS}></th>
-        <th><{$smarty.const._MD_TAD_FORM_COL_VAL}></th>
-        <th nowrap><{$smarty.const._MD_TAD_FORM_COL_CHK}></th>
-        <th nowrap><{$smarty.const._MD_TAD_FORM_COL_PUBLIC}></th>
-        <th nowrap><{$smarty.const._TAD_FUNCTION}></th>
-    </tr>
+    <caption class="sr-only visually-hidden"><{$form.title}> <{$smarty.const._MD_TAD_FORM_COL_SORT}></caption>
+    <thead>
+        <tr>
+            <th scope="col" nowrap><{$smarty.const._MD_TAD_FORM_COL_SORT}></th>
+            <th scope="col"><{$smarty.const._MD_TAD_FORM_COL_TITLE}> (<{$smarty.const._MD_TAD_FORM_COL_DESCRIPT}>)</th>
+            <th scope="col"><{$smarty.const._MD_TAD_FORM_COL_OPTIONS}></th>
+            <th scope="col"><{$smarty.const._MD_TAD_FORM_COL_VAL}></th>
+            <th scope="col" nowrap><{$smarty.const._MD_TAD_FORM_COL_CHK}></th>
+            <th scope="col" nowrap><{$smarty.const._MD_TAD_FORM_COL_PUBLIC}></th>
+            <th scope="col" nowrap><{$smarty.const._TAD_FUNCTION}></th>
+        </tr>
+    </thead>
 
     <tbody id="sort">
         <{foreach from=$all_tad_form_col item=col}>
@@ -52,16 +55,16 @@
                 <td><{$col.val}></td>
                 <td nowrap>
                     <{if $col.chk|default:false}>
-                        <a href='manager.php?op=change_chk&chk=0&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_06.gif'></a>
+                        <a href='manager.php?op=change_chk&chk=0&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_06.gif' alt='<{$smarty.const._YES}>'></a>
                     <{else}>
-                        <a href='manager.php?op=change_chk&chk=1&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_05.gif'></a>
+                        <a href='manager.php?op=change_chk&chk=1&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_05.gif' alt='<{$smarty.const._NO}>'></a>
                     <{/if}>
                 </td>
                 <td nowrap>
                     <{if $col.public|default:false}>
-                        <a href='manager.php?op=change_public&public=0&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_06.gif'></a>
+                        <a href='manager.php?op=change_public&public=0&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_06.gif' alt='<{$smarty.const._YES}>'></a>
                     <{else}>
-                        <a href='manager.php?op=change_public&public=1&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_05.gif'></a>
+                        <a href='manager.php?op=change_public&public=1&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_05.gif' alt='<{$smarty.const._NO}>'></a>
                     <{/if}>
                 </td>
                 <td nowrap>

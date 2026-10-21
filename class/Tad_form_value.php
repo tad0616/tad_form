@@ -1,4 +1,5 @@
 <?php
+
 namespace XoopsModules\Tad_form;
 
 use XoopsModules\Tadtools\SweetAlert;
@@ -203,7 +204,7 @@ class Tad_form_value
                 $chktxt = ($chk) ? ' validate[required]' : '';
                 $main = "
                 <div class='col-sm-auto'>
-                    <label for='tf{$csn}' style='display:none;'>{$csn}</label>
+                    <label for='tf{$csn}' class='sr-only visually-hidden'>{$title}</label>
                     <input type='text' name='ans[$csn]' id='tf{$csn}' class='form-control {$chktxt}' value='{$default_val}'>
                     <input type='hidden' name='need_csn[{$csn}]' value='{$csn}'>
                 </div>";
@@ -257,7 +258,7 @@ class Tad_form_value
                 $default_val = (empty($db_ans)) ? $default_val : $db_ans;
                 $chktxt = ($chk) ? 'validate[required]' : '';
                 $opt = explode(';', $size);
-                $main = "<label for='tf{$csn}' style='display:none;'>{$csn}</label><select name='ans[$csn]' id='tf{$csn}' class='form-control form-select {$chktxt}'>";
+                $main = "<label for='tf{$csn}' class='sr-only visually-hidden'>{$title}</label><select name='ans[$csn]' id='tf{$csn}' class='form-control form-select {$chktxt}'>";
                 foreach ($opt as $val) {
                     $selected = ($default_val == $val) ? 'selected' : '';
                     $main .= "<option value='{$val}' $selected>{$val}</option>";
@@ -267,11 +268,11 @@ class Tad_form_value
             case 'textarea':
                 $default_val = (empty($db_ans)) ? $default_val : $db_ans;
                 $chktxt = ($chk) ? 'validate[required]' : '';
-                if (empty($size)) {
+                if (empty($size) || !is_numeric($size)) {
                     $size = 60;
                 }
-
-                $main = "<label for='tf{$csn}' style='display:none;'>{$csn}</label><textarea name='ans[$csn]' id='tf{$csn}' class='form-control {$chktxt}' style='height:{$size}px;'>{$default_val}</textarea><input type='hidden' name='need_csn[{$csn}]' value='{$csn}'>";
+                $size_rem = (float) $size / 16;
+                $main = "<label for='tf{$csn}' class='sr-only visually-hidden'>{$title}</label><textarea name='ans[$csn]' id='tf{$csn}' class='form-control {$chktxt}' style='height:{$size_rem}rem;'>{$default_val}</textarea><input type='hidden' name='need_csn[{$csn}]' value='{$csn}'>";
 
                 break;
 
@@ -284,7 +285,7 @@ class Tad_form_value
                 $TadUpFiles->set_col('ofsn-csn-ssn', "{$ofsn}-{$csn}-{$ssn}");
                 $up_form = $TadUpFiles->upform('list', "upload{$csn}", '', true, $size);
 
-                $main = "<label for='tf{$csn}' style='display:none;'>{$csn}</label>$up_form
+                $main = "<label for='tf{$csn}' class='sr-only visually-hidden'>{$title}</label>$up_form
                 <input type='hidden' name='ans[{$csn}]' value='upload{$csn}'>
                 <input type='hidden' name='need_csn[{$csn}]' value='{$csn}'>";
                 break;
@@ -292,13 +293,13 @@ class Tad_form_value
             case 'date':
                 $default_val = (empty($db_ans)) ? $default_val : $db_ans;
                 $chktxt = ($chk) ? 'validate[required]' : '';
-                $main = "<div class='col-sm-auto'><label for='tf{$csn}' style='display:none;'>{$csn}</label><input type='text' name='ans[$csn]' id='tf{$csn}' value='{$default_val}' class='form-control {$chktxt}' onClick=\"WdatePicker({dateFmt:'yyyy-MM-dd' , startDate:'%y-%M-%d}'})\"></div>
+                $main = "<div class='col-sm-auto'><label for='tf{$csn}' class='sr-only visually-hidden'>{$title}</label><input type='text' name='ans[$csn]' id='tf{$csn}' value='{$default_val}' class='form-control {$chktxt}' onClick=\"WdatePicker({dateFmt:'yyyy-MM-dd' , startDate:'%y-%M-%d}'})\"></div>
                 <input type='hidden' name='need_csn[{$csn}]' value='{$csn}'>";
                 break;
             case 'datetime':
                 $default_val = (empty($db_ans)) ? $default_val : $db_ans;
                 $chktxt = ($chk) ? 'validate[required]' : '';
-                $main = "<div class='col-sm-auto'><label for='tf{$csn}' style='display:none;'>{$csn}</label><input type='text' name='ans[$csn]' id='tf{$csn}' value='{$default_val}'  class='form-control {$chktxt}' onClick=\"WdatePicker({dateFmt:'yyyy-MM-dd HH:mm' , startDate:'%y-%M-%d %H:%m}'})\"></div>
+                $main = "<div class='col-sm-auto'><label for='tf{$csn}' class='sr-only visually-hidden'>{$title}</label><input type='text' name='ans[$csn]' id='tf{$csn}' value='{$default_val}'  class='form-control {$chktxt}' onClick=\"WdatePicker({dateFmt:'yyyy-MM-dd HH:mm' , startDate:'%y-%M-%d %H:%m}'})\"></div>
                 <input type='hidden' name='need_csn[{$csn}]' value='{$csn}'>";
                 break;
             case 'show':
@@ -358,7 +359,5 @@ class Tad_form_value
                 $TadUpFiles->del_files();
             }
         }
-
     }
-
 }

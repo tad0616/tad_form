@@ -1,12 +1,15 @@
 <table class="table table-striped">
-    <tr>
-        <th><{$smarty.const._MD_TAD_FORM_TITLE}></th>
-        <th nowrap><{$smarty.const._MD_TAD_FORM_RESULT}></th>
-        <th nowrap><{$smarty.const._MD_TAD_FORM_DATE}></th>
-        <th nowrap><{$smarty.const._TAD_FUNCTION}></th>
-        <th nowrap><{$smarty.const._MD_TAD_FORM_COL_NUM}></th>
-        <th nowrap><{$smarty.const._MD_TAD_FORM_OPTIONS}></th>
-    </tr>
+    <caption class="sr-only visually-hidden"><{$smarty.const._MD_TAD_FORM_MANAGER|default:''}></caption>
+    <thead>
+        <tr>
+            <th scope="col"><{$smarty.const._MD_TAD_FORM_TITLE}></th>
+            <th scope="col" nowrap><{$smarty.const._MD_TAD_FORM_RESULT}></th>
+            <th scope="col" nowrap><{$smarty.const._MD_TAD_FORM_DATE}></th>
+            <th scope="col" nowrap><{$smarty.const._TAD_FUNCTION}></th>
+            <th scope="col" nowrap><{$smarty.const._MD_TAD_FORM_COL_NUM}></th>
+            <th scope="col" nowrap><{$smarty.const._MD_TAD_FORM_OPTIONS}></th>
+        </tr>
+    </thead>
     <tbody>
 
     <{foreach from=$all_tad_form_main key=ofsn item=form}>
@@ -14,9 +17,9 @@
             <td>
                 <{$ofsn|default:''}>
                 <{if $form.enable|default:false}>
-                    <a href="manager.php?op=tad_form_main_update_enable&ofsn=<{$ofsn|default:''}>&enable=0"><img src="<{$xoops_url}>/modules/tad_form/images/001_06.gif" hspace=2 alt="<{$smarty.const._MD_TAD_FORM_COL_ENABLE}>" title="<{$smarty.const._MD_TAD_FORM_COL_ENABLE}>"></a>
+                    <a href="manager.php?op=tad_form_main_update_enable&ofsn=<{$ofsn|default:''}>&enable=0"><img src="<{$xoops_url}>/modules/tad_form/images/001_06.gif" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_COL_ENABLE}>" title="<{$smarty.const._MD_TAD_FORM_COL_ENABLE}>"></a>
                 <{else}>
-                    <a href="manager.php?op=tad_form_main_update_enable&ofsn=<{$ofsn|default:''}>&enable=1"><img src="<{$xoops_url}>/modules/tad_form/images/001_05.gif" hspace=2 alt="<{$smarty.const._MD_TAD_FORM_COL_ACTIVE}>" title="<{$smarty.const._MD_TAD_FORM_COL_ACTIVE}>"></a>
+                    <a href="manager.php?op=tad_form_main_update_enable&ofsn=<{$ofsn|default:''}>&enable=1"><img src="<{$xoops_url}>/modules/tad_form/images/001_05.gif" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_COL_ACTIVE}>" title="<{$smarty.const._MD_TAD_FORM_COL_ACTIVE}>"></a>
                 <{/if}>
                 <a href="<{$xoops_url}>/modules/tad_form/index.php?op=tad_form_fill_create&ofsn=<{$ofsn|default:''}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_SIGN_GROUP}>: <{if $form.sign_group_title|default:false}><{"、"|implode:$form.sign_group_title}><{/if}>"><{$form.title}></a>
             </td>
@@ -25,15 +28,14 @@
                 <a href="<{$xoops_url}>/modules/tad_form/excel.php?ofsn=<{$ofsn|default:''}>" class="btn btn-sm btn-info">Excel</a>
                 <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_fill_mail&ofsn=<{$ofsn|default:''}>" class="btn btn-sm btn-info">mail</a>
                 <{if $form.show_result|default:false}>
-                    <img src="<{$xoops_url}>/modules/tad_form/images/show_result.png" hspace=2 alt="<{$smarty.const._MD_TAD_FORM_SHOW_RESULT}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_VIEW_RESULT_GROUP}>: <{if $form.view_result_group_title|default:false}><{"、"|implode:$form.view_result_group_title}><{/if}>">
+                    <img src="<{$xoops_url}>/modules/tad_form/images/show_result.png" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_SHOW_RESULT}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_VIEW_RESULT_GROUP}>: <{if $form.view_result_group_title|default:false}><{"、"|implode:$form.view_result_group_title}><{/if}>">
                 <{/if}>
 
                 <{if $form.multi_sign|default:false}>
-                    <img src="<{$xoops_url}>/modules/tad_form/images/multi_sign.png" hspace=2 alt="<{$smarty.const._MD_TAD_FORM_MULTI_SIGN}>" data-toggle="tooltip" data-bs-toggle="tooltip"  title="<{$smarty.const._MD_TAD_FORM_MULTI_SIGN}>">
+                    <img src="<{$xoops_url}>/modules/tad_form/images/multi_sign.png" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_MULTI_SIGN}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_MULTI_SIGN}>">
                 <{/if}>
-
                 <{if '3'|in_array:$form.sign_group}>
-                    <img src="<{$xoops_url}>/modules/tad_form/images/anonymous.png" hspace=2 alt="<{$smarty.const._MD_TAD_FORM_VISITORS_FILL}>" data-toggle="tooltip" data-bs-toggle="tooltip"  title="<{$smarty.const._MD_TAD_FORM_VISITORS_FILL}>">
+                    <img src="<{$xoops_url}>/modules/tad_form/images/anonymous.png" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_VISITORS_FILL}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_VISITORS_FILL}>">
                 <{/if}>
 
             </td>

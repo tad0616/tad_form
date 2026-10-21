@@ -104,7 +104,7 @@ class Tools
     // 取得資料庫排序條件
     public static function get_order($order_arr = [], $prefix = '')
     {
-        $before_sql = $order_sql = $after_sql = '';
+        $before_sql   = $order_sql   = $after_sql   = '';
         $before_items = $order_items = $after_items = [];
         if ($order_arr) {
             foreach ($order_arr as $col => $asc) {
@@ -120,8 +120,8 @@ class Tools
             }
 
             $before_sql = empty($before_items) ? '' : implode(',', $before_items);
-            $order_sql = empty($order_items) ? '' : "order by " . implode(',', $order_items);
-            $after_sql = empty($after_items) ? '' : implode(',', $after_items);
+            $order_sql  = empty($order_items) ? '' : "order by " . implode(',', $order_items);
+            $after_sql  = empty($after_items) ? '' : implode(',', $after_items);
         }
         return "$before_sql $order_sql $after_sql";
     }
@@ -159,7 +159,7 @@ class Tools
             }
 
             if (!isset($_SESSION['all_enable_tad_form']) or $force) {
-                $all_tad_form = Tad_form_main::get_all(['enable' => '1'], [], [], [], 'ofsn');
+                $all_tad_form                    = Tad_form_main::get_all(['enable' => '1'], [], [], [], 'ofsn');
                 $_SESSION['all_enable_tad_form'] = array_keys($all_tad_form);
                 foreach ($all_tad_form as $ofsn => $tad_form) {
                     unset($tad_form['content']);
@@ -177,14 +177,14 @@ class Tools
     // 權限檢查
     public static function chk_is_adm($other = '', $id = '', $file = '', $line = '', $mode = '')
     {
-        $id = (int) $id;
+        $id   = (int) $id;
         $file = str_replace('\\', '/', $file);
 
         if ($_SESSION['tad_form_adm']) {
             return true;
         } elseif (($other != '' && $_SESSION[$other]) || strpos($_SERVER['PHP_SELF'], '/admin/') !== false) {
-            if (!empty($id) && $_SESSION[$other]) {
-                if (in_array($id, $_SESSION[$other]) || $id == $_SESSION[$other]) {
+            if (!empty($id) && isset($_SESSION[$other])) {
+                if ((is_array($_SESSION[$other]) && in_array($id, $_SESSION[$other])) || $id == $_SESSION[$other]) {
                     return true;
                 } elseif ($other == "my_form") {
                     if ($_SESSION['now_user']['uid'] == Tad_form_main::get(['ofsn' => $id], [], 'read', 'uid')) {
@@ -214,8 +214,8 @@ class Tools
     {
         $week_arr = ['日', '一', '二', '三', '四', '五', '六'];
         // 将输入的日期字符串拆分为年、月、日
-        list($date, $time) = explode(' ', $inputDate);
-        $w = date('w', strtotime($date));
+        list($date, $time)        = explode(' ', $inputDate);
+        $w                        = date('w', strtotime($date));
         list($year, $month, $day) = explode('-', $date);
 
         // 将年份转换为民國年
@@ -253,7 +253,7 @@ class Tools
                 redirect_header('index.php', 3, "驗證碼錯誤 {$code} != {$fill['code']}");
             }
             $all_ans = "";
-            $i = 1;
+            $i       = 1;
             foreach ($fill['ans'] as $csn => $val) {
                 $all_ans .= "
                 <tr>

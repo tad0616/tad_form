@@ -15,15 +15,16 @@
 
 <{if $form.can_view_result|default:false}>
     <table id="result-table" class="table" data-toggle="table" data-pagination="true" data-search="true" data-mobile-responsive="true" data-fixed-columns="true" data-fixed-number="<{if $form.kind == "application"}>2<{else}>1<{/if}>">
+        <caption class="sr-only visually-hidden"><{$form.title|default:''}> <{$smarty.const._MD_TAD_FORM_ANALYSIS_RESULT|default:''}></caption>
         <thead>
             <tr>
-                <th><{$smarty.const._MD_TAD_FORM_COL_WHO}></th>
+                <th scope="col"><{$smarty.const._MD_TAD_FORM_COL_WHO}></th>
                 <{if $form.kind == "application"}>
-                    <th><{$smarty.const._MD_TAD_FORM_KIND1_OK}></th>
+                    <th scope="col"><{$smarty.const._MD_TAD_FORM_KIND1_OK}></th>
                 <{/if}>
                 <{foreach from=$form.col key=csn item=col}>
                     <{if $col.public || $smarty.session.tad_form_manager}>
-                        <th style="max-width:20rem; overflow: hidden;"><{$col.title}></th>
+                        <th scope="col" style="max-width:20rem; overflow: hidden;"><{$col.title}></th>
                     <{/if}>
                 <{/foreach}>
             </tr>
@@ -40,7 +41,8 @@
                 </td>
                 <{if $form.kind == "application"}>
                     <td class="text-center">
-                        <input type="checkbox" name="result_col[<{$ssn|default:''}>]" data-ssn="<{$ssn|default:''}>" value='1' <{if $fill.result_col == 1}>checked<{/if}>>
+                        <label for="result_col_<{$ssn|default:''}>" class="sr-only visually-hidden"><{$smarty.const._MD_TAD_FORM_KIND1_OK}></label>
+                        <input type="checkbox" name="result_col[<{$ssn|default:''}>]" id="result_col_<{$ssn|default:''}>" data-ssn="<{$ssn|default:''}>" value='1' <{if $fill.result_col == 1}>checked<{/if}>>
                     </td>
                 <{/if}>
                 <{foreach from=$fill.form.col key=csn item=col}>
@@ -64,11 +66,15 @@
     <{if $analysis|default:false}>
         <h2><{$smarty.const._MD_TAD_FORM_ANALYSIS}></h2>
         <table class="table table-striped">
-            <tr>
-                <th><{$smarty.const._MD_TAD_FORM_COL_TITLE}></th>
-                <th><{$smarty.const._MD_TAD_FORM_COL_FUNC}></th>
-                <th><{$smarty.const._MD_TAD_FORM_ANALYSIS_RESULT}></th>
-            </tr>
+            <caption class="sr-only visually-hidden"><{$smarty.const._MD_TAD_FORM_ANALYSIS}></caption>
+            <thead>
+                <tr>
+                    <th scope="col"><{$smarty.const._MD_TAD_FORM_COL_TITLE}></th>
+                    <th scope="col"><{$smarty.const._MD_TAD_FORM_COL_FUNC}></th>
+                    <th scope="col"><{$smarty.const._MD_TAD_FORM_ANALYSIS_RESULT}></th>
+                </tr>
+            </thead>
+            <tbody>
             <{foreach from=$analysis item=data}>
                 <{if $data.func|default:false}>
                     <tr>
@@ -86,6 +92,7 @@
                     </tr>
                 <{/if}>
             <{/foreach}>
+            </tbody>
         </table>
     <{/if}>
 <{else}>
