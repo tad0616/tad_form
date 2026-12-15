@@ -63,13 +63,10 @@
     <{if $form.captcha|default:false}>
         <div class="form-group row mb-3">
             <label class="col-sm-6 col-form-label text-sm-right text-sm-end control-label" for="security_images_<{$form.ofsn}>">
-                <{$smarty.const._MD_TAD_FORM_CAPTCHA}>
+                <{$captcha_question|default:''|escape}>
             </label>
             <div class="col-sm-2">
-                    <img src="<{$xoops_url}>/modules/tad_form/mkpic.php?ofsn=<{$form.ofsn}>" alt="CAPTCHA Image">
-            </div>
-            <div class="col-sm-2">
-                <input type="text" name="security_images_<{$form.ofsn}>" id="security_images_<{$form.ofsn}>" class="form-control">
+                <input type="text" name="security_images_<{$form.ofsn}>" id="security_images_<{$form.ofsn}>" class="form-control validate[required]" inputmode="numeric" autocomplete="off" required>
             </div>
         </div>
     <{/if}>

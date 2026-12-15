@@ -144,6 +144,7 @@ define('_MD_TAD_FORM_OVERDUE', '「%s」已於 <b>%s</b> 結束填寫囉！');
 define('_MD_TAD_FORM_TXTLOCK', '鎖定中，滑動解鎖後才能執行送出');
 define('_MD_TAD_FORM_TXTUNLOCK', '已可執行送出');
 define('_MD_TAD_FORM_CAPTCHA', '請輸入圖片中的數字');
+define('_MD_TAD_FORM_CAPTCHA_QUESTION', '請計算 %1$d 加 %2$d 等於多少，並輸入答案');
 
 define('_MD_TAD_FORM_VISITORS_FILL', '訪客可填寫');
 define('_MD_TAD_FORM_CANT_UPLOAD', '填報訪客可填寫，資安因素，不開放上傳功能');

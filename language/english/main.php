@@ -142,6 +142,7 @@ define('_MD_TAD_FORM_OVERDUE', '"%s" has been closed on <b>%s</b>!');
 define('_MD_TAD_FORM_TXTLOCK', 'Locked: form can\'t be submited');
 define('_MD_TAD_FORM_TXTUNLOCK', 'Unlocked: form can be submitted');
 define('_MD_TAD_FORM_CAPTCHA', 'Please enter the number in the picture');
+define('_MD_TAD_FORM_CAPTCHA_QUESTION', 'What is %1$d plus %2$d? Please enter the answer.');
 
 define('_MD_TAD_FORM_VISITORS_FILL', 'Visitors can fill in');
 define('_MD_TAD_FORM_CANT_UPLOAD', 'Visitors can fill in the form, information security factors, do not open the upload function');

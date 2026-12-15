@@ -18,7 +18,7 @@
                 <{$ofsn|default:''}>
                 <form method="post" action="manager.php" class="d-inline">
                     <input type="hidden" name="op" value="tad_form_main_update_enable">
-                    <input type="hidden" name="ofsn" value="<{$ofsn|default:0|intval}>">
+                    <input type="hidden" name="ofsn" value="<{$ofsn|default:0|string_format:'%d'}>">
                     <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$toggle_token|default:''|escape}>">
                     <{if $form.enable|default:false}>
                         <input type="hidden" name="enable" value="0">
@@ -28,30 +28,30 @@
                         <button type="submit" class="btn btn-link p-0 border-0 align-baseline" title="<{$smarty.const._MD_TAD_FORM_COL_ACTIVE}>"><img src="<{$xoops_url}>/modules/tad_form/images/001_05.gif" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_COL_ACTIVE}>"></button>
                     <{/if}>
                 </form>
-                <a href="<{$xoops_url}>/modules/tad_form/index.php?op=tad_form_fill_create&ofsn=<{$ofsn|default:''}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_SIGN_GROUP}>: <{if $form.sign_group_title|default:false}><{"、"|implode:$form.sign_group_title}><{/if}>"><{$form.title}></a>
+                <a href="<{$xoops_url}>/modules/tad_form/index.php?op=tad_form_fill_create&ofsn=<{$ofsn|default:''}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_SIGN_GROUP}>: <{if $form.sign_group_title|default:false}><{foreach from=$form.sign_group_title item=group_title name=sign_group_title}><{if !$smarty.foreach.sign_group_title.first}>、<{/if}><{$group_title|escape}><{/foreach}><{/if}>"><{$form.title}></a>
             </td>
             <td>
-                <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_fill_index&ofsn=<{$ofsn|default:''}>" class="btn btn-sm btn-info"><{$form.fill_count|intval}></a>
+                <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_fill_index&ofsn=<{$ofsn|default:''}>" class="btn btn-sm btn-info"><{$form.fill_count|string_format:'%d'}></a>
                 <a href="<{$xoops_url}>/modules/tad_form/excel.php?ofsn=<{$ofsn|default:''}>" class="btn btn-sm btn-info">Excel</a>
                 <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_fill_mail&ofsn=<{$ofsn|default:''}>" class="btn btn-sm btn-info">mail</a>
                 <{if $form.show_result|default:false}>
-                    <img src="<{$xoops_url}>/modules/tad_form/images/show_result.png" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_SHOW_RESULT}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_VIEW_RESULT_GROUP}>: <{if $form.view_result_group_title|default:false}><{"、"|implode:$form.view_result_group_title}><{/if}>">
+                    <img src="<{$xoops_url}>/modules/tad_form/images/show_result.png" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_SHOW_RESULT}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_VIEW_RESULT_GROUP}>: <{if $form.view_result_group_title|default:false}><{foreach from=$form.view_result_group_title item=group_title name=view_result_group_title}><{if !$smarty.foreach.view_result_group_title.first}>、<{/if}><{$group_title|escape}><{/foreach}><{/if}>">
                 <{/if}>
 
                 <{if $form.multi_sign|default:false}>
                     <img src="<{$xoops_url}>/modules/tad_form/images/multi_sign.png" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_MULTI_SIGN}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_MULTI_SIGN}>">
                 <{/if}>
-                <{if '3'|in_array:$form.sign_group}>
+                <{if $form.allow_guest|default:false}>
                     <img src="<{$xoops_url}>/modules/tad_form/images/anonymous.png" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_VISITORS_FILL}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_VISITORS_FILL}>">
                 <{/if}>
 
             </td>
-            <td nowrap><{$form.start_date|substr:0:16}><br><{$form.end_date|substr:0:16}></td>
+            <td nowrap><{$form.start_date|truncate:16:'':true}><br><{$form.end_date|truncate:16:'':true}></td>
             <td>
                 <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_main_create&ofsn=<{$ofsn|default:''}>" class="btn btn-sm btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_EDIT}></a>
                 <form method="post" action="manager.php" class="d-inline">
                     <input type="hidden" name="op" value="copy">
-                    <input type="hidden" name="ofsn" value="<{$ofsn|default:0|intval}>">
+                    <input type="hidden" name="ofsn" value="<{$ofsn|default:0|string_format:'%d'}>">
                     <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$toggle_token|default:''|escape}>">
                     <button type="submit" class="btn btn-sm btn-success"><{$smarty.const._MD_TAD_FORM_COPY_FORM}></button>
                 </form>

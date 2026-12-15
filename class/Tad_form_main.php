@@ -113,6 +113,8 @@ class Tad_form_main
             $data = Tools::filter_all_data($filter, $data, self::$filter_arr);
 
             $data['sign_group'] = $data['sign_group'] ? explode(',', $data['sign_group']) : [1, 2];
+            // 訪客（群組 3）是否可填，供樣板判斷，不在樣板內用 in_array
+            $data['allow_guest'] = in_array(3, $data['sign_group']);
             $data['view_result_group'] = $data['view_result_group'] ? explode(',', $data['view_result_group']) : [1];
             $data['ofsn'] = isset($data['ofsn']) ? $data['ofsn'] : 0;
 
@@ -230,6 +232,8 @@ class Tad_form_main
         }
 
         $data['sign_group'] = $data['sign_group'] ? explode(',', $data['sign_group']) : [1, 2];
+        // 訪客（群組 3）是否可填，供樣板判斷，不在樣板內用 in_array
+        $data['allow_guest'] = in_array(3, $data['sign_group']);
         $data['view_result_group'] = $data['view_result_group'] ? explode(',', $data['view_result_group']) : [1];
 
         if (in_array('sign_group_title', $other_arr) || in_array('all', $other_arr)) {
@@ -320,6 +324,7 @@ class Tad_form_main
         $def['show_result'] = '0';
         $def['view_result_group'] = [1];
         $def['multi_sign'] = '0';
+        $def['allow_guest'] = false;
 
         if (empty($tad_form_main)) {
             $tad_form_main = $def;

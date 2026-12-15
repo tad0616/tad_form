@@ -30,7 +30,7 @@ CREATE TABLE `tad_form_col` (
   `sort` tinyint(4) default NULL,
   `public` enum('0','1') NOT NULL default '0',
   PRIMARY KEY  (`csn`),
-  KEY `ofsn` (`ofsn`)
+  KEY `ofsn_sort` (`ofsn`, `sort`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 
@@ -44,7 +44,8 @@ CREATE TABLE `tad_form_fill` (
   `result_col` varchar(255) NOT NULL default '',
   `code` varchar(255) NOT NULL default '',
   PRIMARY KEY  (`ssn`),
-  UNIQUE KEY `ofsn_code` (`ofsn`, `code`)
+  UNIQUE KEY `ofsn_code` (`ofsn`, `code`),
+  KEY `ofsn_uid` (`ofsn`, `uid`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 
@@ -52,7 +53,8 @@ CREATE TABLE `tad_form_value` (
   `ssn` int(10) unsigned NOT NULL default '0',
   `csn` mediumint(8) unsigned NOT NULL default '0',
   `val` text,
-  PRIMARY KEY  (`ssn`, `csn`)
+  PRIMARY KEY  (`ssn`, `csn`),
+  KEY `csn` (`csn`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 

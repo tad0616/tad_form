@@ -367,6 +367,23 @@ class Tad_form_fill
         //加入Token安全機制
         Utility::token_form();
 
+        // 驗證碼改用文字算術題（螢幕閱讀器可讀，符合 WCAG 1.1.1）；答案存在 session，由 save() 比對
+        if (!empty($form['captcha'])) {
+            // 同一次請求中（例如頁面與區塊同時顯示同一張表單）沿用同一題，避免答案被覆蓋
+            static $captcha_question = [];
+            if (!isset($captcha_question[$ofsn])) {
+                // 區塊可能出現在其他模組頁面，先確保語言常數已載入
+                if (!defined('_MD_TAD_FORM_CAPTCHA_QUESTION')) {
+                    xoops_loadLanguage('main', 'tad_form');
+                }
+                $num1 = random_int(1, 20);
+                $num2 = random_int(1, 20);
+                $_SESSION['security_code_' . $ofsn] = (string) ($num1 + $num2);
+                $captcha_question[$ofsn] = sprintf(_MD_TAD_FORM_CAPTCHA_QUESTION, $num1, $num2);
+            }
+            $xoopsTpl->assign('captcha_question', $captcha_question[$ofsn]);
+        }
+
         $history_fill = [];
         if ($uid && !empty($form['multi_sign'])) {
             $history_fill = self::get_all(['ofsn' => $ofsn, 'uid' => $uid], [], [], ['fill_time' => 'desc']);
@@ -413,12 +430,13 @@ class Tad_form_fill
         }
 
         if ('1' == $form['captcha']) {
-            $captcha = isset($data_arr['security_images_' . $ofsn]) ? (string) $data_arr['security_images_' . $ofsn] : '';
-            if ('' === $captcha || !isset($_SESSION['security_code_' . $ofsn]) || $_SESSION['security_code_' . $ofsn] != $captcha) {
+            $captcha = isset($data_arr['security_images_' . $ofsn]) && is_scalar($data_arr['security_images_' . $ofsn]) ? trim((string) $data_arr['security_images_' . $ofsn]) : '';
+            $answer  = isset($_SESSION['security_code_' . $ofsn]) ? (string) $_SESSION['security_code_' . $ofsn] : '';
+            // 每題只能作答一次，答錯也作廢，避免反覆猜測
+            unset($_SESSION['security_code_' . $ofsn]);
+            if ('' === $captcha || '' === $answer || !hash_equals($answer, $captcha)) {
                 redirect_header("index.php?op=tad_form_fill_create&ofsn=$ofsn", 3, _MD_TAD_FORM_CAPTCHA_ERROR);
             }
-
-            unset($_SESSION['security_code_' . $ofsn]);
         }
 
         // 只取用表單需要的欄位，不以 $$key 方式把 POST 展開成區域變數

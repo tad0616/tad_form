@@ -64,5 +64,8 @@ function xoops_module_update_tad_form(&$module, $old_version)
     if (Update::chk_chk10()) {
         Update::go_update10();
     }
+
+    //補上查詢用索引
+    Update::go_add_indexes();
     return true;
 }

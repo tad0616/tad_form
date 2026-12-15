@@ -389,4 +389,44 @@ class Update
 
         return true;
     }
+
+    // 需要補上的查詢索引：資料表 => [索引名稱 => 欄位]
+    public static $indexes = [
+        'tad_form_col'   => ['ofsn_sort' => ['ofsn', 'sort']],
+        'tad_form_fill'  => ['ofsn_uid' => ['ofsn', 'uid']],
+        'tad_form_value' => ['csn' => ['csn']],
+    ];
+
+    // 檢查索引是否存在
+    public static function chk_index($table, $key_name)
+    {
+        global $xoopsDB;
+        $sql = 'SHOW INDEX FROM `' . $xoopsDB->prefix($table) . '` WHERE `Key_name` = ' . $xoopsDB->quoteString($key_name);
+        $result = $xoopsDB->query($sql);
+
+        return $result && $xoopsDB->getRowsNum($result) > 0;
+    }
+
+    // 補上缺少的查詢索引
+    public static function go_add_indexes()
+    {
+        global $xoopsDB;
+        foreach (self::$indexes as $table => $keys) {
+            foreach ($keys as $key_name => $cols) {
+                if (self::chk_index($table, $key_name)) {
+                    continue;
+                }
+                $sql = 'ALTER TABLE `' . $xoopsDB->prefix($table) . "` ADD INDEX `{$key_name}` (`" . implode('`, `', $cols) . '`)';
+                $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__, true);
+            }
+        }
+
+        // tad_form_col 原本只有 ofsn 單欄索引，已由 ofsn_sort 涵蓋，移除重複的索引
+        if (self::chk_index('tad_form_col', 'ofsn_sort') && self::chk_index('tad_form_col', 'ofsn')) {
+            $sql = 'ALTER TABLE `' . $xoopsDB->prefix('tad_form_col') . '` DROP INDEX `ofsn`';
+            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__, true);
+        }
+
+        return true;
+    }
 }

@@ -3,7 +3,7 @@
     $().ready(function(){
         $("#sort").sortable({ opacity: 0.6, cursor: "move", update: function() {
             var order = $(this).sortable("serialize") + '&XOOPS_TOKEN_REQUEST=<{$sort_token|default:''|escape:'url'}>';
-            $.post("<{$xoops_url}>/modules/tad_form/save_sort.php?ofsn=<{$smarty.get.ofsn|intval}>", order, function(theResponse){
+            $.post("<{$xoops_url}>/modules/tad_form/save_sort.php?ofsn=<{$smarty.get.ofsn|default:0|string_format:'%d'}>", order, function(theResponse){
                 $("#save_msg").html(theResponse);
             });
         }
@@ -14,12 +14,12 @@
 
 <h2><{$form.title}></h2>
 
-<div><{$smarty.const._MD_TAD_FORM_SIGN_GROUP}>: <{if $form.sign_group_title|default:false}><{"、"|implode:$form.sign_group_title}><{/if}></div>
-<div><{$smarty.const._MD_TAD_FORM_VIEW_RESULT_GROUP}>: <{if $form.view_result_group_title|default:false}><{"、"|implode:$form.view_result_group_title}><{/if}></div>
+<div><{$smarty.const._MD_TAD_FORM_SIGN_GROUP}>: <{if $form.sign_group_title|default:false}><{foreach from=$form.sign_group_title item=group_title name=sign_group_title}><{if !$smarty.foreach.sign_group_title.first}>、<{/if}><{$group_title|escape}><{/foreach}><{/if}></div>
+<div><{$smarty.const._MD_TAD_FORM_VIEW_RESULT_GROUP}>: <{if $form.view_result_group_title|default:false}><{foreach from=$form.view_result_group_title item=group_title name=view_result_group_title}><{if !$smarty.foreach.view_result_group_title.first}>、<{/if}><{$group_title|escape}><{/foreach}><{/if}></div>
 <div class="my-3">
-    <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_main_create&ofsn=<{$smarty.get.ofsn|intval}>" class="btn btn-sm btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_EDIT}></a>
-    <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_fill_index&ofsn=<{$smarty.get.ofsn|intval}>" class="btn btn-sm btn-primary"><i class="fa fa-list-alt" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_VIEW_RESULT}></a>
-    <a href="<{$xoops_url}>/modules/tad_form/index.php?op=tad_form_fill_create&ofsn=<{$smarty.get.ofsn|intval}>&ssn=<{$smarty.get.ssn|default:0|intval}>&code=<{$smarty.get.code|default:''|escape:'url'}>" class="btn btn-sm btn-success"><i class="fa fa-undo" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_BACK_TO_FORM}></a>
+    <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_main_create&ofsn=<{$smarty.get.ofsn|default:0|string_format:'%d'}>" class="btn btn-sm btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_EDIT}></a>
+    <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_fill_index&ofsn=<{$smarty.get.ofsn|default:0|string_format:'%d'}>" class="btn btn-sm btn-primary"><i class="fa fa-list-alt" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_VIEW_RESULT}></a>
+    <a href="<{$xoops_url}>/modules/tad_form/index.php?op=tad_form_fill_create&ofsn=<{$smarty.get.ofsn|default:0|string_format:'%d'}>&ssn=<{$smarty.get.ssn|default:0|string_format:'%d'}>&code=<{$smarty.get.code|default:''|escape:'url'}>" class="btn btn-sm btn-success"><i class="fa fa-undo" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_BACK_TO_FORM}></a>
 </div>
 
 <div id="save_msg"></div>
@@ -56,8 +56,8 @@
                 <td nowrap>
                     <form method="post" action="manager.php" class="d-inline">
                         <input type="hidden" name="op" value="change_chk">
-                        <input type="hidden" name="csn" value="<{$col.csn|default:0|intval}>">
-                        <input type="hidden" name="ofsn" value="<{$col.ofsn|default:0|intval}>">
+                        <input type="hidden" name="csn" value="<{$col.csn|default:0|string_format:'%d'}>">
+                        <input type="hidden" name="ofsn" value="<{$col.ofsn|default:0|string_format:'%d'}>">
                         <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$toggle_token|default:''|escape}>">
                         <{if $col.chk|default:false}>
                             <input type="hidden" name="chk" value="0">
@@ -71,8 +71,8 @@
                 <td nowrap>
                     <form method="post" action="manager.php" class="d-inline">
                         <input type="hidden" name="op" value="change_public">
-                        <input type="hidden" name="csn" value="<{$col.csn|default:0|intval}>">
-                        <input type="hidden" name="ofsn" value="<{$col.ofsn|default:0|intval}>">
+                        <input type="hidden" name="csn" value="<{$col.csn|default:0|string_format:'%d'}>">
+                        <input type="hidden" name="ofsn" value="<{$col.ofsn|default:0|string_format:'%d'}>">
                         <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$toggle_token|default:''|escape}>">
                         <{if $col.public|default:false}>
                             <input type="hidden" name="public" value="0">
