@@ -127,13 +127,14 @@ class Update
         // 檢查欄位類型
         $sql = "SELECT COLUMN_TYPE
         FROM INFORMATION_SCHEMA.COLUMNS
-        WHERE  TABLE_NAME = '" . $xoopsDB->prefix('tad_form_col') . "'
+        WHERE TABLE_SCHEMA = '" . XOOPS_DB_NAME . "'
+        AND TABLE_NAME = '" . $xoopsDB->prefix('tad_form_col') . "'
         AND COLUMN_NAME = 'size'";
 
         $result = $xoopsDB->query($sql);
 
         if ($xoopsDB->getRowsNum($result) == 0) {
-            throw new Exception("欄位 size 不存在於資料表 " . $xoopsDB->prefix('tad_form_col') . "");
+            throw new \Exception("欄位 size 不存在於資料表 " . $xoopsDB->prefix('tad_form_col') . "");
         }
 
         $row = $xoopsDB->fetchArray($result);
@@ -144,7 +145,7 @@ class Update
             $sql = "ALTER TABLE " . $xoopsDB->prefix('tad_form_col') . " MODIFY COLUMN size VARCHAR(1000)";
 
             if (!$xoopsDB->queryF($sql)) {
-                throw new Exception("修改欄位類型失敗：" . $mysqli->error);
+                throw new \Exception("修改欄位類型失敗：" . $xoopsDB->error());
             }
         }
     }

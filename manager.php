@@ -42,13 +42,13 @@ if ($ofsn) {
 }
 
 switch ($op) {
-    //下載檔案
+    //下載檔案（依附件所屬表單／填報檢查權限，並強制串流下載避免留下公開暫存檔）
     case "tufdl":
         if (!Tools::can_download($files_sn)) {
             redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
         }
         $TadUpFiles = new TadUpFiles("tad_form");
-        $TadUpFiles->add_file_counter($files_sn);
+        $TadUpFiles->add_file_counter($files_sn, false, true);
         exit;
 
     //預設動作
@@ -203,5 +203,6 @@ switch ($op) {
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
-$xoTheme->addStylesheet('modules/tad_form/css/module.css');
+$css_ver = @filemtime(__DIR__ . '/css/module.css') ?: 1;
+$xoTheme->addStylesheet("modules/tad_form/css/module.css?v={$css_ver}");
 require_once XOOPS_ROOT_PATH . '/footer.php';

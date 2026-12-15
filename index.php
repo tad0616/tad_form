@@ -24,13 +24,13 @@ $files_sn = Request::getInt('files_sn');
 
 switch ($op) {
 
-    //下載檔案（依附件所屬表單／填報檢查權限）
+    //下載檔案（依附件所屬表單／填報檢查權限，並強制串流下載避免留下公開暫存檔）
     case "tufdl":
         if (!Tools::can_download($files_sn)) {
             redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
         }
         $TadUpFiles = new TadUpFiles("tad_form");
-        $TadUpFiles->add_file_counter($files_sn);
+        $TadUpFiles->add_file_counter($files_sn, false, true);
         exit;
 
     case 'tad_form_fill_create':
@@ -48,12 +48,6 @@ switch ($op) {
         }
         Tad_form_fill::destroy($ofsn, ['ofsn' => $ofsn, 'ssn' => $ssn]);
         header("location:index.php?op=tad_form_fill_create&ofsn={$ofsn}");
-        exit;
-
-    // 立即寄出通知信（僅接受 POST 並驗證 Token，避免以網址重複觸發寄信）
-    case 'send_now':
-        Tools::chk_post_token();
-        Tools::send_now($ofsn, $code);
         exit;
 
     case 'tad_form_value_save':
@@ -100,6 +94,7 @@ switch ($op) {
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('xoopsModuleConfig', $xoopsModuleConfig);
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
-$xoTheme->addStylesheet('modules/tad_form/css/module.css');
+$css_ver = @filemtime(__DIR__ . '/css/module.css') ?: 1;
+$xoTheme->addStylesheet("modules/tad_form/css/module.css?v={$css_ver}");
 
 require_once XOOPS_ROOT_PATH . '/footer.php';

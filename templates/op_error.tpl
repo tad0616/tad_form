@@ -1,3 +1,3 @@
-<div class="jumbotron bg-light p-5 rounded-lg m-3">
-    <h3><{$msg|default:''}></h3>
+<div class="tf-panel text-center py-5 my-3">
+    <h3 class="mb-0"><{$msg|default:''}></h3>
 </div>

@@ -119,6 +119,9 @@ class Tad_form_col
         $i = 0;
 
         $db_ans = !empty($other_arr['ssn']) ? Tad_form_value::get_all($ofsn, ['ssn' => $other_arr['ssn']], [], [], [], 'csn', 'val') : [];
+        // 迴圈外先取一次表單的可填群組，避免每題重複查詢 tad_form_main
+        $sign_group = $ofsn ? (array) Tad_form_main::get(['ofsn' => $ofsn], [], 'read', 'sign_group') : [];
+        $allow_guest = in_array(3, $sign_group);
 
         while ($data = $xoopsDB->fetchArray($result)) {
             // 保留選項與預設值的原始內容，產生填答欄位時先以分號拆分再逐項跳脫
@@ -137,11 +140,8 @@ class Tad_form_col
                 }
             }
 
-            if ($ofsn) {
-                $sign_group = Tad_form_main::get(['ofsn' => $ofsn], [], 'read', 'sign_group');
-                if (in_array(3, $sign_group) && $data['kind'] == "upload") {
-                    continue;
-                }
+            if ($ofsn && $allow_guest && $data['kind'] == "upload") {
+                continue;
             }
             $csn = isset($data['csn']) ? $data['csn'] : 0;
             $ans = isset($db_ans[$csn]) ? $db_ans[$csn] : [];

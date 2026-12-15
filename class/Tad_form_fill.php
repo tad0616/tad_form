@@ -98,7 +98,7 @@ class Tad_form_fill
         }
 
         $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__, true);
-        $data_arr = $analysis = $col_arr = [];
+        $data_arr = $analysis = $col_arr = $form_cache = [];
         $i        = 0;
         if (in_array('analysis', $other_arr) || in_array('all', $other_arr)) {
             $col_arr = Tad_form_col::get_all($where_arr['ofsn'], ['ofsn' => $where_arr['ofsn']], [], [], [], 'csn');
@@ -119,7 +119,11 @@ class Tad_form_fill
             }
 
             if (in_array('form', $other_arr) || in_array('all', $other_arr)) {
-                $data['form'] = Tad_form_main::get(['ofsn' => $data['ofsn']], ['can_view_result', 'can_fill', 'col']);
+                $fill_ofsn = (int) $data['ofsn'];
+                if (!isset($form_cache[$fill_ofsn])) {
+                    $form_cache[$fill_ofsn] = Tad_form_main::get(['ofsn' => $fill_ofsn], ['can_view_result', 'can_fill', 'col']);
+                }
+                $data['form'] = $form_cache[$fill_ofsn];
             }
 
             if (in_array('ans', $other_arr) || in_array('analysis', $other_arr) || in_array('all', $other_arr)) {

@@ -1,69 +1,405 @@
-.date {
-	background-color: #EFEFEF;
-	color: #483D8B;
-	padding: 0.25rem;
+@charset "UTF-8";
+
+/* ==========================================================================
+   Tad Form 模組樣式（modern-clean ＋ 青黛深藍 AAA 高對比）
+   所有規則限定於 .mod-tad-form 命名空間，不影響全站佈景主題
+   ========================================================================== */
+
+.mod-tad-form {
+    --mod-primary: #0a3d91;
+    --mod-primary-hover: #08306f;
+    --mod-panel-bg: #f8f9fa;
+    --mod-panel-soft: #f1f5fb;
+    --mod-border: #dce3ee;
+    --mod-text: #1f2937;
+    --mod-muted: #4d4d4d;
+    --mod-success: #0f5132;
+    --mod-success-hover: #0b3d26;
+    --mod-info: #0f5257;
+    --mod-info-hover: #0a3b3f;
+    --mod-warning: #ffc107;
+    --mod-warning-hover: #e0a800;
+    --mod-danger: #8b0000;
+    --mod-danger-hover: #6d0000;
+    --mod-tip: #7a2e0e;
+    --mod-radius: 0.5rem;
 }
 
-.start_date {
-	color: rgb(0, 51, 255);
+/* 頁首與工具列 */
+.mod-tad-form .tf-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
 }
 
-.end_date {
-	color: rgb(153, 0, 0);
+.mod-tad-form .tf-page-title {
+    margin: 0;
+    color: var(--mod-primary);
+    font-weight: 700;
+    line-height: 1.35;
 }
 
-.button {
-	padding: 0.3125rem;
-	font-size: 0.75rem;
+.mod-tad-form .tf-page-meta {
+    margin-top: 0.375rem;
+    color: var(--mod-muted);
+    font-size: 0.925rem;
 }
 
-.note {
-	color: #444422;
+.mod-tad-form .tf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
 }
 
-.question {
-	color: rgb(153, 0, 0);
-	/* font-weight: bolder; */
-	font-size: 1.1rem;
+/* 低框線面板與表單卡片 */
+.mod-tad-form .tf-panel {
+    background-color: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
 }
 
-.q_col {
-	/* padding: 4px 6px 0px 6px; */
-	background-color: rgb(222, 228, 243);
+.mod-tad-form .tf-form-card {
+    background-color: var(--mod-panel-bg);
+    border: 1px solid var(--mod-border);
+    border-radius: var(--mod-radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.show_col {
-	background-color: white;
+.mod-tad-form .tf-form-card:hover {
+    border-color: var(--mod-primary);
+    box-shadow: 0 0.25rem 0.75rem rgba(10, 61, 145, 0.08);
 }
 
-/* .btn-group-xs>.btn,
-.btn-sm {
-	padding: 1px 5px;
-	font-size: 0.8em;
-	line-height: 1.5;
-	border-radius: 3px;
-} */
-
-#result td,
-#result th {
-	min-width: 150px;
-	max-width: 400px;
-	word-break: break-all;
-	white-space: pre-wrap;
+.mod-tad-form .tf-form-card-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--mod-primary);
 }
 
-.bar {
-	text-align: center;
-	margin: 3em auto;
+.mod-tad-form .tf-form-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--mod-muted);
+    font-size: 0.925rem;
+    margin-bottom: 0.75rem;
 }
 
-.form-tooltip {
+.mod-tad-form .tf-form-card-body {
+    margin-bottom: 1rem;
+    color: var(--mod-text);
+}
+
+/* 日期與說明文字 */
+.mod-tad-form .date {
+    background-color: var(--mod-panel-soft);
+    color: var(--mod-primary);
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.mod-tad-form .start_date {
+    color: var(--mod-primary);
+    font-weight: 600;
+}
+
+.mod-tad-form .end_date {
+    color: var(--mod-danger);
+    font-weight: 600;
+}
+
+.mod-tad-form .note {
+    color: var(--mod-muted);
+    font-size: 0.925rem;
+}
+
+.mod-tad-form .tf-tip-text {
+    color: var(--mod-tip);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+/* 題目區塊 */
+.mod-tad-form .tf-required-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--mod-muted);
+    font-size: 0.925rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed var(--mod-border);
+    width: 100%;
+}
+
+.mod-tad-form .tf-question-block {
+    margin-bottom: 1.25rem;
+}
+
+.mod-tad-form .q_col {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background-color: var(--mod-panel-soft);
+    border-left: 4px solid var(--mod-primary);
+    border-radius: var(--mod-radius);
+    padding: 0.75rem 1rem;
+}
+
+.mod-tad-form .question {
+    color: var(--mod-text);
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.mod-tad-form .show_col {
+    background-color: #ffffff;
+}
+
+.mod-tad-form .tf-answer-body {
+    padding: 0.75rem 0.5rem 0.25rem;
+}
+
+/* 無障礙 AAA 觸控按鈕（min-height / min-width 44px，垂直水平置中） */
+.mod-tad-form .btn:not(.btn-link) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    min-width: 44px;
+    line-height: 1.25;
+    border-radius: var(--mod-radius);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.mod-tad-form .btn-sm:not(.btn-link) {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.mod-tad-form .btn-primary,
+.mod-tad-form a.btn-primary {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+    color: #ffffff !important;
+}
+
+.mod-tad-form .btn-primary:hover,
+.mod-tad-form .btn-primary:focus,
+.mod-tad-form a.btn-primary:hover,
+.mod-tad-form a.btn-primary:focus {
+    background-color: var(--mod-primary-hover);
+    border-color: var(--mod-primary-hover);
+    color: #ffffff !important;
+}
+
+.mod-tad-form .btn-success,
+.mod-tad-form a.btn-success {
+    background-color: var(--mod-success);
+    border-color: var(--mod-success);
+    color: #ffffff !important;
+}
+
+.mod-tad-form .btn-success:hover,
+.mod-tad-form .btn-success:focus,
+.mod-tad-form a.btn-success:hover,
+.mod-tad-form a.btn-success:focus {
+    background-color: var(--mod-success-hover);
+    border-color: var(--mod-success-hover);
+    color: #ffffff !important;
+}
+
+.mod-tad-form .btn-info,
+.mod-tad-form a.btn-info {
+    background-color: var(--mod-info);
+    border-color: var(--mod-info);
+    color: #ffffff !important;
+}
+
+.mod-tad-form .btn-info:hover,
+.mod-tad-form .btn-info:focus,
+.mod-tad-form a.btn-info:hover,
+.mod-tad-form a.btn-info:focus {
+    background-color: var(--mod-info-hover);
+    border-color: var(--mod-info-hover);
+    color: #ffffff !important;
+}
+
+.mod-tad-form .btn-warning,
+.mod-tad-form a.btn-warning {
+    background-color: var(--mod-warning);
+    border-color: var(--mod-warning);
+    color: #111827 !important;
+}
+
+.mod-tad-form .btn-warning:hover,
+.mod-tad-form .btn-warning:focus,
+.mod-tad-form a.btn-warning:hover,
+.mod-tad-form a.btn-warning:focus {
+    background-color: var(--mod-warning-hover);
+    border-color: var(--mod-warning-hover);
+    color: #111827 !important;
+}
+
+.mod-tad-form .btn-danger,
+.mod-tad-form a.btn-danger {
+    background-color: var(--mod-danger);
+    border-color: var(--mod-danger);
+    color: #ffffff !important;
+}
+
+.mod-tad-form .btn-danger:hover,
+.mod-tad-form .btn-danger:focus,
+.mod-tad-form a.btn-danger:hover,
+.mod-tad-form a.btn-danger:focus {
+    background-color: var(--mod-danger-hover);
+    border-color: var(--mod-danger-hover);
+    color: #ffffff !important;
+}
+
+.mod-tad-form .btn-outline-dark,
+.mod-tad-form a.btn-outline-dark {
+    color: var(--mod-text) !important;
+    border-color: var(--mod-muted);
+    background-color: transparent;
+}
+
+.mod-tad-form .btn-outline-dark:hover,
+.mod-tad-form .btn-outline-dark:focus,
+.mod-tad-form a.btn-outline-dark:hover,
+.mod-tad-form a.btn-outline-dark:focus {
+    background-color: var(--mod-text);
+    border-color: var(--mod-text);
+    color: #ffffff !important;
+}
+
+.mod-tad-form .btn.disabled,
+.mod-tad-form .btn:disabled {
+    opacity: 0.65;
+}
+
+.mod-tad-form .tf-icon-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    vertical-align: middle;
+}
+
+/* 徽章（AAA 高對比） */
+.mod-tad-form .badge.bg-primary {
+    background-color: var(--mod-primary) !important;
+    color: #ffffff;
+}
+
+.mod-tad-form .badge.bg-success {
+    background-color: var(--mod-success) !important;
+    color: #ffffff;
+}
+
+.mod-tad-form .badge.bg-info {
+    background-color: var(--mod-info) !important;
+    color: #ffffff;
+}
+
+.mod-tad-form .badge.bg-danger {
+    background-color: var(--mod-danger) !important;
+    color: #ffffff;
+}
+
+/* 清爽低框線表格與 Bootstrap-Table */
+.mod-tad-form .tf-table,
+.mod-tad-form .bootstrap-table .table {
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+.mod-tad-form .tf-table > thead th,
+.mod-tad-form .bootstrap-table .table > thead th {
+    background-color: var(--mod-panel-bg);
+    color: var(--mod-text);
+    font-weight: 600;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 2px solid var(--mod-border);
+    padding: 0.75rem 0.625rem;
+    vertical-align: middle;
+}
+
+.mod-tad-form .tf-table > tbody td,
+.mod-tad-form .bootstrap-table .table > tbody td {
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--mod-border);
+    padding: 0.75rem 0.625rem;
+    vertical-align: middle;
+}
+
+.mod-tad-form .bootstrap-table .fixed-table-container {
+    border: 0;
+    border-radius: var(--mod-radius);
+}
+
+.mod-tad-form #result td,
+.mod-tad-form #result th {
+    min-width: 150px;
+    max-width: 400px;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+/* 動作列與提示 */
+.mod-tad-form .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    text-align: center;
+    margin: 2rem auto 1rem;
+}
+
+.mod-tad-form .form-tooltip {
     position: absolute;
-    background-color: rgba(0, 0, 0, 0.7);
-    color: white;
-    padding: 0.3125rem 0.625rem;
-    border-radius: 0.3125rem;
+    background-color: rgba(17, 24, 39, 0.9);
+    color: #ffffff;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.375rem;
     font-size: 0.875rem;
     opacity: 0;
     transition: opacity 0.3s;
+}
+
+/* 後台權限頁 */
+.mod-tad-form-admin {
+    padding: 0.5rem 0 1.5rem;
+}
+
+.mod-tad-form-admin table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.mod-tad-form-admin table td,
+.mod-tad-form-admin table th {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--mod-border);
 }
