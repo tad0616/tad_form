@@ -2,8 +2,8 @@
 
 namespace XoopsModules\Tad_form;
 
+use XoopsModules\Tadtools\AccessibilityFixer;
 use XoopsModules\Tadtools\Utility;
-use XoopsModules\Tadtools\Wcag;
 use XoopsModules\Tad_form\Tad_form_main;
 
 /**
@@ -14,6 +14,8 @@ class Tools
     public static $int_col = ['csn', 'ofsn', 'sort', 'ssn', 'uid'];
 
     // 變數過濾
+    // $mode：read（輸出）、edit（表單預設值）、write（組進 SQL 字串，會跳脫）、
+    // bind（交給預備陳述式參數，處理同 write 但不跳脫，避免存入多餘的反斜線）
     public static function filter($key, $value, $mode = "read", $filter_arr = [])
     {
         global $xoopsDB;
@@ -23,6 +25,15 @@ class Tools
             return $value;
         }
 
+        $orig_mode = $mode;
+        $is_bind = ($mode == 'bind');
+        if ($is_bind) {
+            $mode = 'write';
+        }
+        $escape = function ($v) use ($xoopsDB, $is_bind) {
+            return $is_bind ? $v : $xoopsDB->escape($v);
+        };
+
         if ($mode == 'write' && in_array($key, $filter_arr['json'])) {
             $value = json_encode($value, 256);
         }
@@ -30,9 +41,9 @@ class Tools
         if (is_array($value)) {
             foreach ($value as $k => $v) {
                 if (isset($filter_arr['json']) and is_array($filter_arr['json']) and in_array($key, $filter_arr['json'])) {
-                    $v = self::filter($k, $v, $mode, $filter_arr);
+                    $v = self::filter($k, $v, $orig_mode, $filter_arr);
                 } else {
-                    $v = self::filter($key, $v, $mode, $filter_arr);
+                    $v = self::filter($key, $v, $orig_mode, $filter_arr);
                 }
                 $value[$k] = $v;
             }
@@ -43,18 +54,18 @@ class Tools
                 if ($mode == 'edit') {
                     $value = $myts->htmlSpecialChars($value);
                 } else {
-                    $value = ($mode == 'write') ? $xoopsDB->escape(Wcag::amend(trim($value))) : $myts->displayTarea($value, 1, 1, 1, 1, 0);
+                    $value = ($mode == 'write') ? $escape(AccessibilityFixer::of(trim((string) $value))) : $myts->displayTarea($value, 1, 1, 1, 1, 0);
                 }
             } elseif (isset($filter_arr['text']) && in_array($key, $filter_arr['text'], true)) {
                 if ($mode == 'edit') {
                     $value = $myts->htmlSpecialChars($value);
                 } else {
-                    $value = ($mode == 'write') ? $xoopsDB->escape(trim($value)) : $myts->displayTarea($value, 0, 0, 0, 1, 1);
+                    $value = ($mode == 'write') ? $escape(trim((string) $value)) : $myts->displayTarea($value, 0, 0, 0, 1, 1);
                 }
             } elseif (isset($filter_arr['json']) && in_array($key, $filter_arr['json'], true)) {
 
                 if ($mode == 'write') {
-                    $value = $xoopsDB->escape(trim($value));
+                    $value = $escape(trim((string) $value));
                 } else {
                     $value = json_decode($value, true);
                     foreach ($value as $k => $v) {
@@ -65,7 +76,7 @@ class Tools
                 if ($mode == 'edit') {
                     $value = $myts->htmlSpecialChars($value);
                 } else {
-                    $value = ($mode == 'write') ? $xoopsDB->escape(trim($value)) : $myts->htmlSpecialChars($value);
+                    $value = ($mode == 'write') ? $escape(trim((string) $value)) : $myts->htmlSpecialChars($value);
                 }
             }
         }
@@ -153,10 +164,11 @@ class Tools
                 $_SESSION['tad_form_manager'] = Utility::power_chk('tad_form_post', 1, 0, true, 'tad_form');
             }
 
-            //目前登入者
+            //目前登入者（不保留密碼雜湊）
             if (!isset($_SESSION['now_user']) or $force) {
                 $_SESSION['now_user'] = ($xoopsUser) ? $xoopsUser->toArray() : [];
             }
+            unset($_SESSION['now_user']['pass']);
 
             if (!isset($_SESSION['all_enable_tad_form']) or $force) {
                 $all_tad_form                    = Tad_form_main::get_all(['enable' => '1'], [], [], [], 'ofsn');
@@ -180,9 +192,22 @@ class Tools
         $id   = (int) $id;
         $file = str_replace('\\', '/', $file);
 
-        if ($_SESSION['tad_form_adm']) {
+        if (!empty($_SESSION['tad_form_adm'])) {
             return true;
-        } elseif (($other != '' && $_SESSION[$other]) || strpos($_SERVER['PHP_SELF'], '/admin/') !== false) {
+        } elseif ($other == 'my_form' && !empty($id)) {
+            // 表單擁有者：先比對 session，再以資料庫的建立者確認
+            if (isset($_SESSION['my_form']) && is_array($_SESSION['my_form']) && in_array($id, $_SESSION['my_form'])) {
+                return true;
+            }
+            $now_uid = isset($_SESSION['now_user']['uid']) ? (int) $_SESSION['now_user']['uid'] : 0;
+            if ($now_uid > 0 && $now_uid == (int) Tad_form_main::get(['ofsn' => $id], [], 'read', 'uid')) {
+                return true;
+            }
+            if ($mode == 'return') {
+                return false;
+            }
+            redirect_header('index.php', 3, "您對筆資料 ($id) 無操作權限 {$file} ($line)");
+        } elseif (($other != '' && !empty($_SESSION[$other])) || strpos($_SERVER['PHP_SELF'], '/admin/') !== false) {
             if (!empty($id) && isset($_SESSION[$other])) {
                 if ((is_array($_SESSION[$other]) && in_array($id, $_SESSION[$other])) || $id == $_SESSION[$other]) {
                     return true;
@@ -207,6 +232,15 @@ class Tools
                 redirect_header('index.php', 3, "無操作權限 {$file} ($line)");
             }
         }
+    }
+
+    // 會改變資料的操作：只接受 POST，並驗證 XOOPS Token
+    public static function chk_post_token($redirect_to = 'index.php')
+    {
+        if ('POST' !== \Xmf\Request::getMethod()) {
+            redirect_header($redirect_to, 3, _TAD_PERMISSION_DENIED);
+        }
+        Utility::xoops_security_check(__FILE__, __LINE__, $redirect_to);
     }
 
     //轉換日期為民國年
@@ -245,16 +279,20 @@ class Tools
             $xoopsMailer->multimailer->ContentType = 'text/html';
             $xoopsMailer->addHeaders('MIME-Version: 1.0');
 
-            $fill = Tad_form_fill::get($ofsn, ['code' => $code], ['form', 'ans']);
-            if (empty($fill['ssn'])) {
+            $fill = Tad_form_fill::get($ofsn, ['ofsn' => (int) $ofsn, 'code' => (string) $code], ['form', 'ans']);
+            if (!is_array($fill) || empty($fill['ssn'])) {
                 redirect_header('index.php', 3, "查無填報紀錄");
             }
-            if ($code != $fill['code']) {
-                redirect_header('index.php', 3, "驗證碼錯誤 {$code} != {$fill['code']}");
+            if (!hash_equals((string) $fill['code'], (string) $code)) {
+                redirect_header('index.php', 3, "驗證碼錯誤");
             }
             $all_ans = "";
             $i       = 1;
             foreach ($fill['ans'] as $csn => $val) {
+                // 上傳欄位為 TadUpFiles 產生的 HTML，其餘填答內容一律跳脫
+                if ('upload' !== ($fill['form']['col'][$csn]['kind'] ?? '')) {
+                    $val = htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8');
+                }
                 $all_ans .= "
                 <tr>
                     <td bgcolor='#F0F0F0'>{$i}. <b>{$fill['form']['col'][$csn]['title']}</b></td>

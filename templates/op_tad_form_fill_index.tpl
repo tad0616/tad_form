@@ -6,11 +6,11 @@
     <h2 class="sr-only visually-hidden">report</h2>
 <{/if}>
 <div class="my-3">
-    <{if $smarty.session.tad_form_manager|default:false}>
+    <{if $is_form_owner|default:false}>
         <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_main_create&ofsn=<{$smarty.get.ofsn|intval}>" class="btn btn-sm btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_EDIT}></a>
         <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_col_index&ofsn=<{$smarty.get.ofsn|intval}>" class="btn btn-sm btn-info"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_EDIT_ALL}></a>
     <{/if}>
-    <a href="<{$xoops_url}>/modules/tad_form/index.php?op=tad_form_fill_create&ofsn=<{$smarty.get.ofsn|intval}>&ssn=<{$smarty.get.ssn|intval}>&code=<{$smarty.get.code|default:''}>" class="btn btn-sm btn-success"><i class="fa fa-undo" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_BACK_TO_FORM}></a>
+    <a href="<{$xoops_url}>/modules/tad_form/index.php?op=tad_form_fill_create&ofsn=<{$smarty.get.ofsn|intval}>&ssn=<{$smarty.get.ssn|default:0|intval}>&code=<{$smarty.get.code|default:''|escape:'url'}>" class="btn btn-sm btn-success"><i class="fa fa-undo" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_BACK_TO_FORM}></a>
 </div>
 
 <{if $form.can_view_result|default:false}>
@@ -23,7 +23,7 @@
                     <th scope="col"><{$smarty.const._MD_TAD_FORM_KIND1_OK}></th>
                 <{/if}>
                 <{foreach from=$form.col key=csn item=col}>
-                    <{if $col.public || $smarty.session.tad_form_manager}>
+                    <{if $col.public || $is_form_owner|default:false}>
                         <th scope="col" style="max-width:20rem; overflow: hidden;"><{$col.title}></th>
                     <{/if}>
                 <{/foreach}>
@@ -32,8 +32,8 @@
         <{foreach from=$all_tad_form_fill key=ssn item=fill}>
             <tr>
                 <td style="text-align:center;">
-                    <{if $smarty.session.tad_form_manager|default:false}>
-                        <a href="index.php?op=tad_form_fill_show&ofsn=<{$fill.ofsn}>&code=<{$fill.code}>" target="_blank"><{$fill.man_name}></a>
+                    <{if $is_form_owner|default:false}>
+                        <a href="index.php?op=tad_form_fill_show&ofsn=<{$fill.ofsn}>&code=<{$fill.code|escape:'url'}>" target="_blank"><{$fill.man_name}></a>
                     <{else}>
                         <{$fill.man_name}>
                     <{/if}>
@@ -42,18 +42,20 @@
                 <{if $form.kind == "application"}>
                     <td class="text-center">
                         <label for="result_col_<{$ssn|default:''}>" class="sr-only visually-hidden"><{$smarty.const._MD_TAD_FORM_KIND1_OK}></label>
-                        <input type="checkbox" name="result_col[<{$ssn|default:''}>]" id="result_col_<{$ssn|default:''}>" data-ssn="<{$ssn|default:''}>" value='1' <{if $fill.result_col == 1}>checked<{/if}>>
+                        <input type="checkbox" name="result_col[<{$ssn|default:''}>]" id="result_col_<{$ssn|default:''}>" data-ssn="<{$ssn|default:''}>" value='1' <{if $fill.result_col == 1}>checked<{/if}> <{if !($is_form_owner|default:false)}>disabled<{/if}>>
                     </td>
                 <{/if}>
                 <{foreach from=$fill.form.col key=csn item=col}>
-                    <{if $col.kind!="" && ($col.public || $smarty.session.tad_form_manager)}>
+                    <{if $col.kind!="" && ($col.public || $is_form_owner|default:false)}>
                         <td style="max-width:20rem; white-space: unset;">
-                        <{if $col.kind=="checkbox"}>
-                            <{$fill.ans.$csn|replace:';':'<br>'}>
+                        <{if $col.kind=="upload"}>
+                            <{$fill.ans.$csn|default:''}>
+                        <{elseif $col.kind=="checkbox"}>
+                            <{$fill.ans.$csn|default:''|replace:';':"\n"|escape|nl2br}>
                         <{elseif $col.kind=="textarea"}>
-                            <{$fill.ans.$csn|nl2br}>
+                            <{$fill.ans.$csn|default:''|escape|nl2br}>
                         <{else}>
-                            <{$fill.ans.$csn}>
+                            <{$fill.ans.$csn|default:''|escape}>
                         <{/if}>
                         </td>
                     <{/if}>
@@ -83,7 +85,7 @@
                         <td>
                         <{if $data.func=="count"}>
                             <{foreach from=$data.val key=option item=val}>
-                                <li><{$option|default:''}> = <{$val|default:''}></li>
+                                <li><{$option|default:''|escape}> = <{$val|default:''|escape}></li>
                             <{/foreach}>
                         <{else}>
                             <{$data.val}>
@@ -101,7 +103,7 @@
     </div>
 <{/if}>
 
-<{if $form.kind == "application" && $smarty.session.tad_form_manager}>
+<{if $form.kind == "application" && $is_form_owner|default:false}>
     <div id="update-message" style="display: none; position: absolute; padding: 10px; background-color: rgba(51, 111, 214, 0.7); color: white; border-radius: 5px;z-index:1000;">更新成功</div>
     <script>
         $(document).ready(function() {
@@ -120,8 +122,10 @@
                     method: 'POST',
                     data: {
                         op: 'update_result',
+                        ofsn: '<{$form.ofsn|default:0|intval}>',
                         ssn: ssn,
-                        admitted: admitted
+                        admitted: admitted,
+                        XOOPS_TOKEN_REQUEST: '<{$result_token|default:''|escape:'javascript'}>'
                     },
                     success: function(response) {
                         showMessage(checkbox);

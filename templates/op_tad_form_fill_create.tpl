@@ -2,7 +2,7 @@
 <div><{$form.content}></div>
 
 <div class="my-2">
-    <{if $smarty.session.tad_form_manager|default:false}>
+    <{if $is_form_owner|default:false}>
         <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_main_create&ofsn=<{$form.ofsn}>" class="btn btn-sm btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_EDIT}></a>
         <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_col_index&ofsn=<{$form.ofsn}>" class="btn btn-sm btn-info"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_EDIT_ALL}></a>
         <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_fill_index&ofsn=<{$form.ofsn}>" class="btn btn-sm btn-primary"><i class="fa fa-list-alt" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_VIEW_RESULT}></a>
@@ -30,7 +30,7 @@
 
     <{foreach from=$form.col key=csn item=col name=form_col}>
         <div class="p-2 q_col rounded">
-            <{if $smarty.session.tad_form_manager|default:false}>
+            <{if $is_form_owner|default:false}>
                 <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_col_create&ofsn=<{$form.ofsn}>&csn=<{$csn|default:''}>&mode=update" class="btn btn-sm btn-warning pull-right float-right pull-end"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
             <{/if}>
             <{if $col.kind=="show"}>
@@ -79,13 +79,13 @@
             <{$smarty.const._MD_TAD_FORM_MAN_NAME}>
         </label>
         <div class="col-sm-2">
-                <input type="text" name="man_name" id="man_name" class="form-control validate[required]" value="<{if $man_name|default:false}><{$man_name|default:''}><{else}><{$smarty.session.now_user.name}><{/if}>">
+                <input type="text" name="man_name" id="man_name" class="form-control validate[required]" value="<{if $man_name|default:false}><{$man_name|default:''|escape}><{else}><{$smarty.session.now_user.name|default:''|escape}><{/if}>">
         </div>
         <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label" for="tfemail">
             <{$smarty.const._MD_TAD_FORM_EMAIL}>
         </label>
         <div class="col-sm-4">
-            <input type="text" name="email" id="tfemail"  class="form-control validate[required]" value="<{if $email|default:false}><{$email|default:''}><{else}><{$smarty.session.now_user.email}><{/if}>">
+            <input type="text" name="email" id="tfemail"  class="form-control validate[required]" value="<{if $email|default:false}><{$email|default:''|escape}><{else}><{$smarty.session.now_user.email|default:''|escape}><{/if}>">
             <div class="text-danger"><{$smarty.const._MD_TAD_FORM_EMAIL_TIP}></div>
         </div>
         <div class="col-sm-2">

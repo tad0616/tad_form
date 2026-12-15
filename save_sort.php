@@ -7,12 +7,19 @@ require __DIR__ . '/header.php';
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
 
-$updateRecordsArray = Request::getVar('tr', [], null, 'array', 4);
+// 只接受 POST 並驗證 Token（拖曳排序會重複送出，驗證時不清除 Token）
+if ('POST' !== Request::getMethod() || !$GLOBALS['xoopsSecurity']->check(false)) {
+    http_response_code(403);
+    exit;
+}
 
-$ofsn = (int) $_GET['ofsn'];
+$updateRecordsArray = Request::getArray('tr', [], 'POST');
+
+$ofsn = Request::getInt('ofsn', 0, 'GET');
 $sort = 1;
 foreach ($updateRecordsArray as $recordIDValue) {
-    Tad_form_col::update($ofsn, ['csn' => $recordIDValue], ['sort' => $sort]);
+    // 題目必須屬於該表單（權限由 Tad_form_col::update() 檢查）
+    Tad_form_col::update($ofsn, ['csn' => (int) $recordIDValue, 'ofsn' => $ofsn], ['sort' => $sort]);
     $sort++;
 }
 

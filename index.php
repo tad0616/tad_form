@@ -9,9 +9,10 @@ use XoopsModules\Tad_form\Tools;
 
 /*-----------引入檔案區--------------*/
 require __DIR__ . '/header.php';
+// 頁面含個人填報內容，停用模組快取，避免同群組會員共用快取而看到他人資料
+$GLOBALS['xoopsConfig']['module_cache'][$GLOBALS['xoopsModule']->getVar('mid')] = 0;
 $xoopsOption['template_main'] = 'tad_form_index.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
-Utility::test($_SESSION, 'session', 'dd');
 
 /*-----------執行動作判斷區----------*/
 $op = Request::getString('op');
@@ -36,12 +37,19 @@ switch ($op) {
         $op = 'tad_form_fill_create';
         break;
 
+    // 刪除填報：僅接受 POST、驗證 Token，且只能刪除自己的填報（或表單擁有者／站長）
     case 'tad_form_fill_destroy':
-        Tad_form_fill::destroy($ofsn, ['ssn' => $ssn]);
+        Tools::chk_post_token("index.php?op=tad_form_fill_create&ofsn={$ofsn}");
+        if (!Tad_form_fill::can_edit_fill($ofsn, Tad_form_fill::get($ofsn, ['ofsn' => $ofsn, 'ssn' => $ssn]))) {
+            redirect_header("index.php?op=tad_form_fill_create&ofsn={$ofsn}", 3, _TAD_PERMISSION_DENIED);
+        }
+        Tad_form_fill::destroy($ofsn, ['ofsn' => $ofsn, 'ssn' => $ssn]);
         header("location:index.php?op=tad_form_fill_create&ofsn={$ofsn}");
         exit;
 
+    // 立即寄出通知信（僅接受 POST 並驗證 Token，避免以網址重複觸發寄信）
     case 'send_now':
+        Tools::chk_post_token();
         Tools::send_now($ofsn, $code);
         exit;
 

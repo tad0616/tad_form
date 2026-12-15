@@ -20,15 +20,14 @@ function tad_one_form($options)
     if ($options[0]) {
         $ofsn = $options[0];
         if ($xoopsUser) {
-            $fill = Tad_form_fill::get($ofsn, ['uid' => $xoopsUser->uid()]);
+            $fill = Tad_form_fill::get($ofsn, ['ofsn' => (int) $ofsn, 'uid' => $xoopsUser->uid()]);
         }
 
         $block['form'] = Tad_form_main::get(['ofsn' => $ofsn, 'enable' => 1, "start_date < '{$today}'", "end_date > '{$today}'"], ['fill_count', 'can_fill', 'can_view_result']);
         $block['fill'] = $options[1];
         if ($options[1] == '1') {
-            Tad_form_fill::create($ofsn, $fill['ssn'], $fill['code'], 'return');
+            Tad_form_fill::create($ofsn, $fill['ssn'] ?? 0, $fill['code'] ?? '', 'return');
         }
-        Utility::test($block, 'tad_one_form');
 
     }
 

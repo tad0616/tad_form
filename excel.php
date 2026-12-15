@@ -1,19 +1,23 @@
 <?php
+use Xmf\Request;
 use XoopsModules\Tadtools\Utility;
+use XoopsModules\Tad_form\Tools;
 /*-----------引入檔案區--------------*/
 require __DIR__ . '/header.php';
 xoops_loadLanguage('admin', 'tad_form');
 
-if (!Utility::power_chk('tad_form_post', 1) and !$_SESSION['tad_form_adm']) {
+$ofsn = Request::getInt('ofsn');
+// 只有該表單的擁有者（或站長）可以匯出填報資料
+if (empty($ofsn)) {
     redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
 }
+Tools::chk_is_adm('my_form', $ofsn, __FILE__, __LINE__);
 
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php'; //引入 PHPExcel 物件庫
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php'; //引入 PHPExcel_IOFactory 物件庫
 $objPHPExcel = new PHPExcel(); //實體化Excel
 
-$ofsn = isset($_REQUEST['ofsn']) ? (int) $_REQUEST['ofsn'] : 0;
-$sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_form_main') . '` WHERE `ofsn`=?';
+$sql ='SELECT * FROM `' . $xoopsDB->prefix('tad_form_main') . '` WHERE `ofsn`=?';
 $result = Utility::query($sql, 'i', [$ofsn]) or Utility::web_error($sql, __FILE__, __LINE__, true);
 
 $form_main = $xoopsDB->fetchArray($result);
@@ -50,7 +54,7 @@ $result = Utility::query($sql, 'i', [$ofsn]) or Utility::web_error($sql, __FILE_
 
 while (list($ssn, $uid, $man_name, $email, $fill_time) = $xoopsDB->fetchRow($result)) {
     $fill_time = date('Y-m-d H:i:s', xoops_getUserTimestamp(strtotime($fill_time)));
-    $objActSheet->setCellValueByColumnAndRow(0, $n, $man_name);
+    $objActSheet->setCellValueExplicitByColumnAndRow(0, $n, (string) $man_name, PHPExcel_Cell_DataType::TYPE_STRING);
     $objActSheet->setCellValueByColumnAndRow(1, $n, $fill_time);
 
     $sql2 = 'SELECT a.`csn`, a.`val` FROM `' . $xoopsDB->prefix('tad_form_value') . '` AS a, `' . $xoopsDB->prefix('tad_form_col') . '` AS b WHERE a.`csn` = b.`csn` AND a.`ssn` =? ORDER BY b.`sort`';
@@ -61,7 +65,8 @@ while (list($ssn, $uid, $man_name, $email, $fill_time) = $xoopsDB->fetchRow($res
         if ('fck' === $kk[$csn]) {
             $val = strip_tags($val);
         }
-        $objActSheet->setCellValueByColumnAndRow($m, $n, $val);
+        // 以純文字寫入，避免填答內容被當成 Excel 公式執行
+        $objActSheet->setCellValueExplicitByColumnAndRow($m, $n, (string) $val, PHPExcel_Cell_DataType::TYPE_STRING);
         $m++;
     }
 
@@ -69,16 +74,19 @@ while (list($ssn, $uid, $man_name, $email, $fill_time) = $xoopsDB->fetchRow($res
 }
 
 //----------內容-----------//
+// 直接串流下載，不再把含個資的檔案存到可公開存取的 uploads 目錄
+$xoopsLogger->activated = false;
+while (ob_get_level() > 0) {
+    ob_end_clean();
+}
+$dl_name = str_replace(['"', '/', '\\', "\r", "\n"], '', $ff);
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-// header("Content-Disposition: attachment;filename={$ff}");
+header("Content-Disposition: attachment; filename=\"tad_form_{$ofsn}.xlsx\"; filename*=UTF-8''" . rawurlencode($dl_name));
 header('Cache-Control: max-age=0');
 
 $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
 $objWriter->setPreCalculateFormulas(false);
-// $objWriter->save('php://output');
-
-$objWriter->save(XOOPS_ROOT_PATH . "/uploads/tad_form/{$ff}");
-header("location:" . XOOPS_URL . "/uploads/tad_form/{$ff}");
+$objWriter->save('php://output');
 exit;
 
 function num2alpha($n)

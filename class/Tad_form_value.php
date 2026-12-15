@@ -196,6 +196,17 @@ class Tad_form_value
         }
         $default_val = isset($val) ? $val : '';
         $kind = isset($kind) ? $kind : '';
+        // 填答內容為使用者輸入，輸出到 HTML 前先跳脫
+        if (!empty($db_ans) && 'upload' !== $kind) {
+            if (in_array($kind, ['checkbox', 'radio', 'select'], true)) {
+                // 選項值在讀取時以 MyTextSanitizer 跳脫，比對時用相同方式才會一致
+                $myts   = \MyTextSanitizer::getInstance();
+                $db_ans = implode(';', array_map([$myts, 'htmlSpecialChars'], explode(';', (string) $db_ans)));
+            } else {
+                // 文字類直接輸出到 value／textarea，用標準跳脫，避免 &amp; 等字面內容被還原而改動資料
+                $db_ans = htmlspecialchars((string) $db_ans, ENT_QUOTES, 'UTF-8');
+            }
+        }
 
         $main = '';
         switch ($kind) {

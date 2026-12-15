@@ -31,13 +31,14 @@
         <{foreach from=$form.all_apply key=ssn item=fill}>
             <div class="form-check form-check-inline">
             <input class="form-check-input email" type="checkbox" name="email_ssn[<{$ssn|default:''}>]" id="email-<{$ssn|default:''}>" value="<{$fill.email}>" checked>
-            <label class="form-check-label" for="email-<{$fill.man_name}>"><{$fill.man_name}></label>
+            <label class="form-check-label" for="email-<{$ssn|default:''}>"><{$fill.man_name}></label>
             </div>
         <{/foreach}>
         </div>
     </div>
 
     <div class="text-center">
+        <{$token_form|default:''}>
         <input type="hidden" name="op" value="tad_form_fill_send">
         <input type="hidden" name="ofsn" value="<{$form.ofsn}>">
         <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_SEND}></button>

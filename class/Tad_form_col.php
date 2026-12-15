@@ -4,6 +4,7 @@ namespace XoopsModules\Tad_form;
 
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_form\Tad_form_main;
 use XoopsModules\Tad_form\Tad_form_value;
@@ -39,6 +40,9 @@ class Tad_form_col
         'explode' => [], //用分號隔開的欄位
     ];
 
+    // 新增／更新時允許寫入的欄位（sort 由程式決定）
+    public static $col_cols = ['title', 'descript', 'kind', 'size', 'val', 'chk', 'func', 'public'];
+
     // 可用的欄位種類
     public static $col_type = [
         'text' => _MD_TAD_FORM_COL_TEXT,
@@ -69,9 +73,17 @@ class Tad_form_col
         $xoopsTpl->assign('col_type', self::$col_type);
         $xoopsTpl->assign('ofsn', $where_arr['ofsn']);
 
-        //刪除確認的JS
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('tad_form_col_destroy_func', "{$_SERVER['PHP_SELF']}?op=tad_form_col_destroy&ofsn={$where_arr['ofsn']}&csn=", 'csn');
+        //刪除確認的JS（以 POST 送出並帶 XOOPS Token）
+        $del_ofsn = (int) $where_arr['ofsn'];
+        $token = $GLOBALS['xoopsSecurity']->createToken();
+        $SweetAlert2 = new SweetAlert2();
+        $SweetAlert2->setVar('method', 'post');
+        $SweetAlert2->render('tad_form_col_destroy_func', XOOPS_URL . "/modules/tad_form/manager.php?op=tad_form_col_destroy&ofsn={$del_ofsn}&XOOPS_TOKEN_REQUEST={$token}&csn=", 'csn');
+
+        // 拖曳排序用的 Token（AJAX 會重複送出，驗證時不清除）
+        $xoopsTpl->assign('sort_token', $GLOBALS['xoopsSecurity']->createToken());
+        // 必填、公開切換用的 Token（以 POST 表單送出）
+        $xoopsTpl->assign('toggle_token', $GLOBALS['xoopsSecurity']->createToken());
 
         $form = Tad_form_main::get(['ofsn' => $where_arr['ofsn']], ['sign_group_title', 'view_result_group_title']);
         // Utility::dd($form);
@@ -275,8 +287,12 @@ class Tad_form_col
             $data_arr = $_POST;
         }
 
-        foreach ($data_arr as $key => $value) {
-            $$key = Tools::filter($key, $value, 'write', self::$filter_arr);
+        // 只取用資料表欄位，不以 $$key 方式把任意 POST 展開成區域變數
+        foreach (self::$col_cols as $key) {
+            $$key = Tools::filter($key, $data_arr[$key] ?? '', 'bind', self::$filter_arr);
+        }
+        if (!isset(self::$col_type[$kind])) {
+            $kind = 'text';
         }
         $sort = self::max_sort($ofsn);
 
@@ -337,8 +353,12 @@ class Tad_form_col
             Utility::xoops_security_check(__FILE__, __LINE__);
             Tools::chk_is_adm('my_form', $ofsn, __FILE__, __LINE__);
 
-            foreach ($_POST as $key => $value) {
-                $$key = Tools::filter($key, $value, 'write', self::$filter_arr);
+            // 只取用資料表欄位，避免 POST 覆寫 $and、$ofsn 等區域變數
+            foreach (array_merge(self::$col_cols, ['sort']) as $key) {
+                $$key = Tools::filter($key, $_POST[$key] ?? '', 'write', self::$filter_arr);
+            }
+            if (!isset(self::$col_type[$kind])) {
+                $kind = 'text';
             }
 
             $sign_group = Tad_form_main::get(['ofsn' => $ofsn], [], 'read', 'sign_group');

@@ -4,7 +4,7 @@
 
 <{foreach from=$form.col key=csn item=col name=form_col}>
     <div class="p-2 q_col rounded">
-        <{if $smarty.session.tad_form_manager|default:false}>
+        <{if $is_form_owner|default:false}>
             <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_col_create&ofsn=<{$form.ofsn}>&csn=<{$csn|default:''}>&mode=update" class="btn btn-sm btn-warning pull-right float-right pull-end"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
         <{/if}>
         <{if $col.kind=="show"}>
@@ -24,12 +24,14 @@
     <div class="p-2 mb-3">
         <{if $col.kind!=""}>
             <div style="max-width:20rem; white-space: unset;">
-            <{if $col.kind=="checkbox"}>
-                <{$ans.$csn|replace:';':'<br>'}>
+            <{if $col.kind=="upload"}>
+                <{$ans.$csn|default:''}>
+            <{elseif $col.kind=="checkbox"}>
+                <{$ans.$csn|default:''|replace:';':"\n"|escape|nl2br}>
             <{elseif $col.kind=="textarea"}>
-                <{$ans.$csn|nl2br}>
+                <{$ans.$csn|default:''|escape|nl2br}>
             <{else}>
-                <{$ans.$csn}>
+                <{$ans.$csn|default:''|escape}>
             <{/if}>
             </div>
         <{/if}>
@@ -38,7 +40,7 @@
 
 
 <div class="bar">
-    <a href="index.php?op=tad_form_fill_create&ofsn=<{$smarty.get.ofsn|intval}>&ssn=<{$smarty.get.ssn|intval}>&code=<{$smarty.get.code|default:''}>" class="btn btn-success"><i class="fa fa-undo" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_BACK_TO_FORM}></a>
+    <a href="index.php?op=tad_form_fill_create&ofsn=<{$smarty.get.ofsn|intval}>&ssn=<{$smarty.get.ssn|default:0|intval}>&code=<{$smarty.get.code|default:''|escape:'url'}>" class="btn btn-success"><i class="fa fa-undo" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_BACK_TO_FORM}></a>
 </div>
 
 

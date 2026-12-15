@@ -6,9 +6,9 @@ use XoopsModules\Tadtools\DataList;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\My97DatePicker;
 use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
-use XoopsModules\Tadtools\Wcag;
 use XoopsModules\Tad_form\Tad_form_col;
 use XoopsModules\Tad_form\Tad_form_fill;
 use XoopsModules\Tad_form\Tools;
@@ -43,6 +43,9 @@ class Tad_form_main
         'explode' => [], //用分號隔開的欄位
     ];
 
+    // 新增／更新時允許寫入的欄位
+    public static $form_cols = ['title', 'start_date', 'end_date', 'content', 'enable', 'sign_group', 'kind', 'adm_email', 'captcha', 'show_result', 'view_result_group', 'multi_sign'];
+
     //列出所有 Tad_form_main::index() 資料
     public static function index($where_arr = [], $other_arr = [], $view_cols = [], $order_arr = [], $key_name = '', $amount = '')
     {
@@ -56,12 +59,15 @@ class Tad_form_main
             $all_tad_form_main = self::get_all($where_arr, $other_arr, $view_cols, $order_arr, $key_name);
         }
 
-        Utility::test($all_tad_form_main, 'all_tad_form_main', 'dd');
         $xoopsTpl->assign('all_tad_form_main', $all_tad_form_main);
+        // 啟用切換、複製表單用的 Token（以 POST 表單送出）
+        $xoopsTpl->assign('toggle_token', $GLOBALS['xoopsSecurity']->createToken());
 
-        //刪除確認的JS
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('tad_form_main_destroy_func', "manager.php?op=tad_form_main_destroy&ofsn=", 'ofsn');
+        //刪除確認的JS（以 POST 送出並帶 XOOPS Token）
+        $token = $GLOBALS['xoopsSecurity']->createToken();
+        $SweetAlert2 = new SweetAlert2();
+        $SweetAlert2->setVar('method', 'post');
+        $SweetAlert2->render('tad_form_main_destroy_func', XOOPS_URL . "/modules/tad_form/manager.php?op=tad_form_main_destroy&XOOPS_TOKEN_REQUEST={$token}&ofsn=", 'ofsn');
     }
 
     //取得tad_form_main所有資料陣列
@@ -383,11 +389,12 @@ class Tad_form_main
             $data_arr = $_POST;
         }
 
-        foreach ($data_arr as $key => $value) {
-            $$key = Tools::filter($key, $value, 'write', self::$filter_arr);
+        // 只取用資料表欄位，不以 $$key 方式把任意 POST 展開成區域變數
+        foreach (self::$form_cols as $key) {
+            $$key = Tools::filter($key, $data_arr[$key] ?? '', 'bind', self::$filter_arr);
         }
         $uid = $xoopsUser->uid();
-        if (in_array(3, $sign_group)) {
+        if (is_array($sign_group) && in_array(3, $sign_group)) {
             $multi_sign = 0;
         }
         if (isset($sign_group) && \is_array($sign_group)) {
@@ -441,11 +448,12 @@ class Tad_form_main
 
             Tools::chk_is_adm('my_form', $where_arr['ofsn'], __FILE__, __LINE__);
 
-            foreach ($_POST as $key => $value) {
-                $$key = Tools::filter($key, $value, 'write', self::$filter_arr);
+            // 只取用資料表欄位，避免 POST 覆寫 $and、$where_arr 等區域變數
+            foreach (self::$form_cols as $key) {
+                $$key = Tools::filter($key, $_POST[$key] ?? '', 'write', self::$filter_arr);
             }
 
-            if (in_array(3, $sign_group)) {
+            if (is_array($sign_group) && in_array(3, $sign_group)) {
                 $multi_sign = 0;
             }
 
@@ -498,17 +506,17 @@ class Tad_form_main
     //複製表單
     public static function copy($ofsn = '')
     {
-        //讀出原有資料
-        $form = self::get(['ofsn' => $ofsn]);
+        //讀出原有資料（不經輸出過濾，取得資料庫原始值，避免複製後被重複跳脫）
+        $form = self::get(['ofsn' => $ofsn], [], false);
         $form['post_date'] = date('Y-m-d H:i:s');
         $form['title'] = "copy_{$form['title']}";
         $form['enable'] = 0;
         $form['start_date'] = date('Y-m-d H:i:s', strtotime('+1 day'));
         $form['end_date'] = date('Y-m-d H:i:s', strtotime('+1 week'));
-        $form['content'] = Wcag::amend($form['content']);
+        // content 的無障礙修正由 store() 寫入時處理
         $new_ofsn = self::store($form);
 
-        $cols = Tad_form_col::get_all($ofsn, ['ofsn' => $ofsn], [], [], ['sort' => 'asc']);
+        $cols = Tad_form_col::get_all($ofsn, ['ofsn' => $ofsn], [], [], ['sort' => 'asc'], false, '', false);
         foreach ($cols as $key => $col) {
             $col['ofsn'] = $new_ofsn;
             Tad_form_col::store($new_ofsn, $col, false);

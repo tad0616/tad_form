@@ -16,11 +16,18 @@
         <tr>
             <td>
                 <{$ofsn|default:''}>
-                <{if $form.enable|default:false}>
-                    <a href="manager.php?op=tad_form_main_update_enable&ofsn=<{$ofsn|default:''}>&enable=0"><img src="<{$xoops_url}>/modules/tad_form/images/001_06.gif" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_COL_ENABLE}>" title="<{$smarty.const._MD_TAD_FORM_COL_ENABLE}>"></a>
-                <{else}>
-                    <a href="manager.php?op=tad_form_main_update_enable&ofsn=<{$ofsn|default:''}>&enable=1"><img src="<{$xoops_url}>/modules/tad_form/images/001_05.gif" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_COL_ACTIVE}>" title="<{$smarty.const._MD_TAD_FORM_COL_ACTIVE}>"></a>
-                <{/if}>
+                <form method="post" action="manager.php" class="d-inline">
+                    <input type="hidden" name="op" value="tad_form_main_update_enable">
+                    <input type="hidden" name="ofsn" value="<{$ofsn|default:0|intval}>">
+                    <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$toggle_token|default:''|escape}>">
+                    <{if $form.enable|default:false}>
+                        <input type="hidden" name="enable" value="0">
+                        <button type="submit" class="btn btn-link p-0 border-0 align-baseline" title="<{$smarty.const._MD_TAD_FORM_COL_ENABLE}>"><img src="<{$xoops_url}>/modules/tad_form/images/001_06.gif" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_COL_ENABLE}>"></button>
+                    <{else}>
+                        <input type="hidden" name="enable" value="1">
+                        <button type="submit" class="btn btn-link p-0 border-0 align-baseline" title="<{$smarty.const._MD_TAD_FORM_COL_ACTIVE}>"><img src="<{$xoops_url}>/modules/tad_form/images/001_05.gif" style="margin: 0 0.125rem;" alt="<{$smarty.const._MD_TAD_FORM_COL_ACTIVE}>"></button>
+                    <{/if}>
+                </form>
                 <a href="<{$xoops_url}>/modules/tad_form/index.php?op=tad_form_fill_create&ofsn=<{$ofsn|default:''}>" data-toggle="tooltip" data-bs-toggle="tooltip" title="<{$smarty.const._MD_TAD_FORM_SIGN_GROUP}>: <{if $form.sign_group_title|default:false}><{"、"|implode:$form.sign_group_title}><{/if}>"><{$form.title}></a>
             </td>
             <td>
@@ -42,7 +49,12 @@
             <td nowrap><{$form.start_date|substr:0:16}><br><{$form.end_date|substr:0:16}></td>
             <td>
                 <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_main_create&ofsn=<{$ofsn|default:''}>" class="btn btn-sm btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_EDIT}></a>
-                <a href="manager.php?op=copy&ofsn=<{$ofsn|default:''}>" class="btn btn-sm btn-success"><{$smarty.const._MD_TAD_FORM_COPY_FORM}></a>
+                <form method="post" action="manager.php" class="d-inline">
+                    <input type="hidden" name="op" value="copy">
+                    <input type="hidden" name="ofsn" value="<{$ofsn|default:0|intval}>">
+                    <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$toggle_token|default:''|escape}>">
+                    <button type="submit" class="btn btn-sm btn-success"><{$smarty.const._MD_TAD_FORM_COPY_FORM}></button>
+                </form>
                 <{if !$form.enable}>
                     <a href="javascript:tad_form_main_destroy_func(<{$ofsn|default:''}>);" class="btn btn-sm btn-danger"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
                 <{/if}>

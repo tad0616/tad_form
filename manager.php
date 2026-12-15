@@ -11,6 +11,8 @@ use XoopsModules\Tad_form\Tools;
 
 /*-----------引入檔案區--------------*/
 require __DIR__ . '/header.php';
+// 列表依登入者過濾（個人化內容），停用模組快取
+$GLOBALS['xoopsConfig']['module_cache'][$GLOBALS['xoopsModule']->getVar('mid')] = 0;
 $xoopsOption['template_main'] = 'tad_form_index.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
 
@@ -74,21 +76,24 @@ switch ($op) {
         header('location: manager.php');
         exit;
 
-    //變更狀態資料
+    //變更狀態資料（僅接受 POST 並驗證 Token）
     case 'tad_form_main_update_enable':
-        Tad_form_main::update(['ofsn' => $ofsn], ['enable' => $enable]);
+        Tools::chk_post_token('manager.php');
+        Tad_form_main::update(['ofsn' => $ofsn], ['enable' => $enable ? 1 : 0]);
         header("location: manager.php");
         exit;
 
-    //複製表單
+    //複製表單（僅接受 POST 並驗證 Token）
     case 'copy':
+        Tools::chk_post_token('manager.php');
         Tad_form_main::copy($ofsn);
         header("location: manager.php");
         exit;
 
-    //刪除資料
+    //刪除資料（僅接受 POST 並驗證 Token）
     case 'tad_form_main_destroy':
-        $ofsn = Tad_form_main::destroy($ofsn, ['ofsn' => $ofsn]);
+        Tools::chk_post_token();
+        Tad_form_main::destroy($ofsn, ['ofsn' => $ofsn]);
         header('location: manager.php');
         exit;
 
@@ -115,27 +120,30 @@ switch ($op) {
         header("location: manager.php?op=tad_form_col_create&ofsn={$ofsn}");
         exit;
 
-    //更新題目
+    //更新題目（題目必須屬於該表單）
     case 'tad_form_col_update':
-        $csn = Tad_form_col::update($ofsn, ['csn' => $csn]);
+        Tad_form_col::update($ofsn, ['csn' => $csn, 'ofsn' => $ofsn]);
         header("location: manager.php?op=tad_form_col_index&ofsn=$ofsn");
         exit;
 
-    //更新欄位是否公開
+    //更新欄位是否公開（僅接受 POST 並驗證 Token）
     case 'change_public':
-        Tad_form_col::update($ofsn, ['csn' => $csn], ['public' => $public]);
+        Tools::chk_post_token("manager.php?op=tad_form_col_index&ofsn={$ofsn}");
+        Tad_form_col::update($ofsn, ['csn' => $csn, 'ofsn' => $ofsn], ['public' => $public ? 1 : 0]);
         header("location: manager.php?op=tad_form_col_index&ofsn=$ofsn");
         exit;
 
-    //更新欄位是否檢查
+    //更新欄位是否檢查（僅接受 POST 並驗證 Token）
     case 'change_chk':
-        Tad_form_col::update($ofsn, ['csn' => $csn], ['chk' => $chk]);
+        Tools::chk_post_token("manager.php?op=tad_form_col_index&ofsn={$ofsn}");
+        Tad_form_col::update($ofsn, ['csn' => $csn, 'ofsn' => $ofsn], ['chk' => $chk ? 1 : 0]);
         header("location: manager.php?op=tad_form_col_index&ofsn=$ofsn");
         exit;
 
-    //刪除題目
+    //刪除題目（僅接受 POST 並驗證 Token）
     case 'tad_form_col_destroy':
-        $csn = Tad_form_col::destroy($ofsn, ['csn' => $csn]);
+        Tools::chk_post_token();
+        Tad_form_col::destroy($ofsn, ['csn' => $csn, 'ofsn' => $ofsn]);
         header("location: manager.php?op=tad_form_col_index&ofsn=$ofsn");
         exit;
 
@@ -157,14 +165,15 @@ switch ($op) {
 
     //更新結果
     case 'update_result':
-
-        if (Tad_form_fill::update(['ssn' => $ssn], ['result_col' => $admitted])) {
+        // AJAX：需 POST、有效 Token（重複送出不清除），且填報必須屬於自己的表單
+        $GLOBALS['xoopsLogger']->activated = false;
+        if ('POST' !== Request::getMethod() || empty($ofsn) || !$GLOBALS['xoopsSecurity']->check(false)) {
+            http_response_code(403);
+            exit;
+        }
+        if (Tad_form_fill::update(['ssn' => $ssn, 'ofsn' => $ofsn], ['result_col' => $admitted ? 1 : 0])) {
             echo 'ok';
         }
-        // foreach ($result_col as $ssn => $value) {
-        //     Tad_form_fill::update(['ssn' => $ssn], ['result_col' => $value]);
-        // }
-        // header("location: manager.php?op=tad_form_fill_index&ofsn={$ofsn}");
         exit;
 
     //預設動作
@@ -178,8 +187,8 @@ switch ($op) {
 
             $op = 'tad_form_main_manager';
             $where_arr = [];
-            if ($_SESSION['tad_form_adm']) {
-            } elseif ($_SESSION['tad_form_manager']) {
+            if (!empty($_SESSION['tad_form_adm'])) {
+            } elseif (!empty($_SESSION['tad_form_manager'])) {
                 $where_arr['uid'] = $_SESSION['now_user']['uid'];
             }
             Tad_form_main::index($where_arr, ['fill_count', 'fill_count', 'col_count', 'sign_group_title', 'view_result_group_title'], [], ['post_date' => 'desc'], 'ofsn', 20);

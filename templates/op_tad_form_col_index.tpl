@@ -2,7 +2,7 @@
 <script>
     $().ready(function(){
         $("#sort").sortable({ opacity: 0.6, cursor: "move", update: function() {
-            var order = $(this).sortable("serialize");
+            var order = $(this).sortable("serialize") + '&XOOPS_TOKEN_REQUEST=<{$sort_token|default:''|escape:'url'}>';
             $.post("<{$xoops_url}>/modules/tad_form/save_sort.php?ofsn=<{$smarty.get.ofsn|intval}>", order, function(theResponse){
                 $("#save_msg").html(theResponse);
             });
@@ -19,7 +19,7 @@
 <div class="my-3">
     <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_main_create&ofsn=<{$smarty.get.ofsn|intval}>" class="btn btn-sm btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_EDIT}></a>
     <a href="<{$xoops_url}>/modules/tad_form/manager.php?op=tad_form_fill_index&ofsn=<{$smarty.get.ofsn|intval}>" class="btn btn-sm btn-primary"><i class="fa fa-list-alt" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_VIEW_RESULT}></a>
-    <a href="<{$xoops_url}>/modules/tad_form/index.php?op=tad_form_fill_create&ofsn=<{$smarty.get.ofsn|intval}>&ssn=<{$smarty.get.ssn|default:0}>&code=<{$smarty.get.code|intval}>" class="btn btn-sm btn-success"><i class="fa fa-undo" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_BACK_TO_FORM}></a>
+    <a href="<{$xoops_url}>/modules/tad_form/index.php?op=tad_form_fill_create&ofsn=<{$smarty.get.ofsn|intval}>&ssn=<{$smarty.get.ssn|default:0|intval}>&code=<{$smarty.get.code|default:''|escape:'url'}>" class="btn btn-sm btn-success"><i class="fa fa-undo" aria-hidden="true"></i> <{$smarty.const._MD_TAD_FORM_BACK_TO_FORM}></a>
 </div>
 
 <div id="save_msg"></div>
@@ -54,18 +54,34 @@
                 <td><{$col.size}></td>
                 <td><{$col.val}></td>
                 <td nowrap>
-                    <{if $col.chk|default:false}>
-                        <a href='manager.php?op=change_chk&chk=0&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_06.gif' alt='<{$smarty.const._YES}>'></a>
-                    <{else}>
-                        <a href='manager.php?op=change_chk&chk=1&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_05.gif' alt='<{$smarty.const._NO}>'></a>
-                    <{/if}>
+                    <form method="post" action="manager.php" class="d-inline">
+                        <input type="hidden" name="op" value="change_chk">
+                        <input type="hidden" name="csn" value="<{$col.csn|default:0|intval}>">
+                        <input type="hidden" name="ofsn" value="<{$col.ofsn|default:0|intval}>">
+                        <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$toggle_token|default:''|escape}>">
+                        <{if $col.chk|default:false}>
+                            <input type="hidden" name="chk" value="0">
+                            <button type="submit" class="btn btn-link p-0 border-0 align-baseline"><img src='<{$xoops_url}>/modules/tad_form/images/001_06.gif' alt='<{$smarty.const._YES}>'></button>
+                        <{else}>
+                            <input type="hidden" name="chk" value="1">
+                            <button type="submit" class="btn btn-link p-0 border-0 align-baseline"><img src='<{$xoops_url}>/modules/tad_form/images/001_05.gif' alt='<{$smarty.const._NO}>'></button>
+                        <{/if}>
+                    </form>
                 </td>
                 <td nowrap>
-                    <{if $col.public|default:false}>
-                        <a href='manager.php?op=change_public&public=0&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_06.gif' alt='<{$smarty.const._YES}>'></a>
-                    <{else}>
-                        <a href='manager.php?op=change_public&public=1&csn=<{$col.csn}>&ofsn=<{$col.ofsn}>'><img src='<{$xoops_url}>/modules/tad_form/images/001_05.gif' alt='<{$smarty.const._NO}>'></a>
-                    <{/if}>
+                    <form method="post" action="manager.php" class="d-inline">
+                        <input type="hidden" name="op" value="change_public">
+                        <input type="hidden" name="csn" value="<{$col.csn|default:0|intval}>">
+                        <input type="hidden" name="ofsn" value="<{$col.ofsn|default:0|intval}>">
+                        <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$toggle_token|default:''|escape}>">
+                        <{if $col.public|default:false}>
+                            <input type="hidden" name="public" value="0">
+                            <button type="submit" class="btn btn-link p-0 border-0 align-baseline"><img src='<{$xoops_url}>/modules/tad_form/images/001_06.gif' alt='<{$smarty.const._YES}>'></button>
+                        <{else}>
+                            <input type="hidden" name="public" value="1">
+                            <button type="submit" class="btn btn-link p-0 border-0 align-baseline"><img src='<{$xoops_url}>/modules/tad_form/images/001_05.gif' alt='<{$smarty.const._NO}>'></button>
+                        <{/if}>
+                    </form>
                 </td>
                 <td nowrap>
                     <img src="<{$xoops_url}>/modules/tadtools/treeTable/images/updown_s.png" style="cursor: s-resize;" alt="<{$smarty.const._MD_TREETABLE_SORT_PIC}>" title="<{$smarty.const._MD_TREETABLE_SORT_PIC}>">
