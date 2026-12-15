@@ -374,8 +374,16 @@ class Tad_form_fill
             self::render_destroy_js($ofsn);
         }
         $xoopsTpl->assign('history_fill', $history_fill);
-        $xoopsTpl->assign('man_name', $_SESSION['now_user']['name'] ?? '');
-        $xoopsTpl->assign('email', $_SESSION['now_user']['email'] ?? '');
+        // 姓名與 Email 交給樣板跳脫，這裡給原始值：
+        // 編輯既有填報時沿用填報內的資料，新填報才以登入者資料預填
+        if (!empty($tad_form_fill['ssn'])) {
+            $raw_fill = self::get($ofsn, ['ofsn' => $ofsn, 'ssn' => (int) $tad_form_fill['ssn']], [], false);
+            $xoopsTpl->assign('man_name', (string) ($raw_fill['man_name'] ?? ''));
+            $xoopsTpl->assign('email', (string) ($raw_fill['email'] ?? ''));
+        } else {
+            $xoopsTpl->assign('man_name', (string) ($_SESSION['now_user']['name'] ?? ''));
+            $xoopsTpl->assign('email', (string) ($_SESSION['now_user']['email'] ?? ''));
+        }
 
     }
 
@@ -421,8 +429,10 @@ class Tad_form_fill
         $ans      = isset($data_arr['ans']) && is_array($data_arr['ans']) ? $data_arr['ans'] : [];
         $need_csn = isset($data_arr['need_csn']) && is_array($data_arr['need_csn']) ? $data_arr['need_csn'] : [];
 
-        // 不允許多次填寫時，登入者一律以自己的填報為準（不然會重複填）
-        if ($form['multi_sign'] != 1 && $uid > 0) {
+        if ($ssn && $is_owner && self::can_edit_fill($ofsn, self::get($ofsn, ['ofsn' => $ofsn, 'ssn' => $ssn]), $in_code)) {
+            // 表單擁有者（或站長）編輯指定的填報：存回該筆，不可改存到擁有者自己的填報
+        } elseif ($form['multi_sign'] != 1 && $uid > 0) {
+            // 不允許多次填寫時，登入者一律以自己的填報為準（不然會重複填）
             $ssn = (int) self::get($ofsn, ['ofsn' => $ofsn, 'uid' => $uid], [], 'read', 'ssn');
         } elseif ($ssn && !self::can_edit_fill($ofsn, self::get($ofsn, ['ofsn' => $ofsn, 'ssn' => $ssn]), $in_code)) {
             // 帶入的 ssn 不屬於目前使用者，拒絕覆寫他人的填報

@@ -189,23 +189,26 @@ class Tad_form_value
     }
 
     //tad_form_value 編輯表單
-    public static function create($col = [], $ssn = '', $db_ans = [])
+    public static function create($col = [], $ssn = '', $db_ans = [], $raw_col = [])
     {
         foreach ($col as $k => $v) {
             $$k = $v;
         }
         $default_val = isset($val) ? $val : '';
         $kind = isset($kind) ? $kind : '';
-        // 填答內容為使用者輸入，輸出到 HTML 前先跳脫
-        if (!empty($db_ans) && 'upload' !== $kind) {
-            if (in_array($kind, ['checkbox', 'radio', 'select'], true)) {
-                // 選項值在讀取時以 MyTextSanitizer 跳脫，比對時用相同方式才會一致
-                $myts   = \MyTextSanitizer::getInstance();
-                $db_ans = implode(';', array_map([$myts, 'htmlSpecialChars'], explode(';', (string) $db_ans)));
-            } else {
-                // 文字類直接輸出到 value／textarea，用標準跳脫，避免 &amp; 等字面內容被還原而改動資料
-                $db_ans = htmlspecialchars((string) $db_ans, ENT_QUOTES, 'UTF-8');
-            }
+        $esc = function ($str) {
+            return htmlspecialchars((string) $str, ENT_QUOTES, 'UTF-8');
+        };
+
+        // 選項類：以原始內容先用分號拆分，再逐項跳脫輸出（先跳脫再拆會被 &quot; 的分號拆錯）
+        $opt_raw = isset($raw_col['size']) ? (string) $raw_col['size'] : (string) ($size ?? '');
+        $opt_default = isset($raw_col['val']) ? (string) $raw_col['val'] : (string) $default_val;
+        $opt_ans = (empty($db_ans) || is_array($db_ans)) ? $opt_default : (string) $db_ans;
+
+        // 文字類填答內容為使用者輸入，輸出到 HTML 前先跳脫
+        if (!empty($db_ans) && !in_array($kind, ['upload', 'checkbox', 'radio', 'select'], true)) {
+            // 直接輸出到 value／textarea，用標準跳脫，避免 &amp; 等字面內容被還原而改動資料
+            $db_ans = htmlspecialchars((string) $db_ans, ENT_QUOTES, 'UTF-8');
         }
 
         $main = '';
@@ -222,12 +225,12 @@ class Tad_form_value
                 break;
 
             case 'radio':
-                $default_val = (empty($db_ans)) ? $default_val : $db_ans;
-                $opt = explode(';', $size);
+                $opt = explode(';', $opt_raw);
                 $i = 1;
                 $main = "<input type='hidden' name='need_csn[{$csn}]' value='{$csn}'>";
-                foreach ($opt as $val) {
-                    $checked = ($default_val == $val) ? 'checked' : '';
+                foreach ($opt as $opt_val) {
+                    $checked = ($opt_ans === $opt_val) ? 'checked' : '';
+                    $val = $esc($opt_val);
                     $chktxt = ($chk) ? "validate[required] radio" : '';
 
                     $main .= "
@@ -242,15 +245,15 @@ class Tad_form_value
                 break;
 
             case 'checkbox':
-                $default_val = (empty($db_ans)) ? $default_val : $db_ans;
-                $db = explode(';', $default_val);
+                $db = explode(';', $opt_ans);
 
-                $opt = explode(';', $size);
+                $opt = explode(';', $opt_raw);
                 $i = 1;
                 $main = "<input type='hidden' name='need_csn[{$csn}]' value='{$csn}'>";
 
-                foreach ($opt as $val) {
-                    $checked = (in_array($val, $db)) ? "checked='checked'" : '';
+                foreach ($opt as $opt_val) {
+                    $checked = (in_array($opt_val, $db, true)) ? "checked='checked'" : '';
+                    $val = $esc($opt_val);
                     $chktxt = ($chk) ? "validate[required] checkbox" : '';
 
                     $main .= "
@@ -266,12 +269,12 @@ class Tad_form_value
                 break;
 
             case 'select':
-                $default_val = (empty($db_ans)) ? $default_val : $db_ans;
                 $chktxt = ($chk) ? 'validate[required]' : '';
-                $opt = explode(';', $size);
+                $opt = explode(';', $opt_raw);
                 $main = "<label for='tf{$csn}' class='sr-only visually-hidden'>{$title}</label><select name='ans[$csn]' id='tf{$csn}' class='form-control form-select {$chktxt}'>";
-                foreach ($opt as $val) {
-                    $selected = ($default_val == $val) ? 'selected' : '';
+                foreach ($opt as $opt_val) {
+                    $selected = ($opt_ans === $opt_val) ? 'selected' : '';
+                    $val = $esc($opt_val);
                     $main .= "<option value='{$val}' $selected>{$val}</option>";
                 }
                 $main .= "</select><input type='hidden' name='need_csn[{$csn}]' value='{$csn}'>";

@@ -121,6 +121,8 @@ class Tad_form_col
         $db_ans = !empty($other_arr['ssn']) ? Tad_form_value::get_all($ofsn, ['ssn' => $other_arr['ssn']], [], [], [], 'csn', 'val') : [];
 
         while ($data = $xoopsDB->fetchArray($result)) {
+            // 保留選項與預設值的原始內容，產生填答欄位時先以分號拆分再逐項跳脫
+            $raw_col = ['size' => (string) ($data['size'] ?? ''), 'val' => (string) ($data['val'] ?? '')];
 
             $data = Tools::filter_all_data($filter, $data, self::$filter_arr);
 
@@ -143,7 +145,7 @@ class Tad_form_col
             }
             $csn = isset($data['csn']) ? $data['csn'] : 0;
             $ans = isset($db_ans[$csn]) ? $db_ans[$csn] : [];
-            $data['col_form'] = Tad_form_value::create($data, $other_arr['ssn'], $ans);
+            $data['col_form'] = Tad_form_value::create($data, $other_arr['ssn'], $ans, $raw_col);
 
             $new_key = $key_name ? $data[$key_name] : $i;
             $data_arr[$new_key] = $get_value ? $data[$get_value] : $data;
