@@ -499,6 +499,8 @@ class Tad_form_main
 
                 Tad_form_fill::destroy($destroy_item['ofsn'], ['ofsn' => $destroy_item['ofsn']]);
                 Tad_form_col::destroy($destroy_item['ofsn'], ['ofsn' => $destroy_item['ofsn']]);
+                // 表單本身的附件
+                Tools::del_files('ofsn', [(int) $destroy_item['ofsn']]);
             }
         }
     }

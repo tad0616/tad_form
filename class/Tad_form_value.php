@@ -355,20 +355,24 @@ class Tad_form_value
             return;
         }
 
-        $destroy_item_arr = self::get_all($ofsn, $where_arr);
-
         $and = Tools::get_and_where($where_arr);
+
+        // 先取得要刪除的填答（原始值），組出上傳附件的 col_sn（ofsn-csn-ssn）
+        $ofsn = (int) $ofsn;
+        $col_sn_arr = [];
+        $sql = "SELECT `ssn`, `csn` FROM `" . $xoopsDB->prefix("tad_form_value") . "` WHERE 1 $and";
+        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__, true);
+        while (list($v_ssn, $v_csn) = $xoopsDB->fetchRow($result)) {
+            $col_sn_arr[] = "{$ofsn}-" . (int) $v_csn . '-' . (int) $v_ssn;
+        }
 
         $sql = "DELETE FROM `" . $xoopsDB->prefix("tad_form_value") . "`
         WHERE 1 $and";
         $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__, true);
 
-        foreach ($destroy_item_arr as $destroy_item) {
-            $TadUpFiles = new TadUpFiles("tad_form", "/$ofsn/{$destroy_item['csn']}");
-            if ($destroy_item['val'] == "upload{$destroy_item['csn']}") {
-                $TadUpFiles->set_col('ofsn-csn-ssn', "{$ofsn}-{$destroy_item['val']}-{$destroy_item['ssn']}");
-                $TadUpFiles->del_files();
-            }
+        // 一併刪除這些填答的上傳附件
+        if ($ofsn > 0) {
+            Tools::del_files('ofsn-csn-ssn', $col_sn_arr);
         }
     }
 }

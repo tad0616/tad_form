@@ -24,8 +24,11 @@ $files_sn = Request::getInt('files_sn');
 
 switch ($op) {
 
-    //下載檔案
+    //下載檔案（依附件所屬表單／填報檢查權限）
     case "tufdl":
+        if (!Tools::can_download($files_sn)) {
+            redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
+        }
         $TadUpFiles = new TadUpFiles("tad_form");
         $TadUpFiles->add_file_counter($files_sn);
         exit;

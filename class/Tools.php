@@ -3,6 +3,7 @@
 namespace XoopsModules\Tad_form;
 
 use XoopsModules\Tadtools\AccessibilityFixer;
+use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_form\Tad_form_main;
 
@@ -232,6 +233,105 @@ class Tools
                 redirect_header('index.php', 3, "無操作權限 {$file} ($line)");
             }
         }
+    }
+
+    // 附件下載權限：依附件所屬的表單／填報判斷
+    public static function can_download($files_sn)
+    {
+        global $xoopsDB, $xoopsUser;
+
+        $files_sn = (int) $files_sn;
+        if ($files_sn <= 0) {
+            return false;
+        }
+
+        $sql = 'SELECT `col_name`, `col_sn` FROM `' . $xoopsDB->prefix('tad_form_files_center') . '` WHERE `files_sn`=?';
+        $result = Utility::query($sql, 'i', [$files_sn]) or Utility::web_error($sql, __FILE__, __LINE__, true);
+        $file = $xoopsDB->fetchArray($result);
+        if (empty($file)) {
+            return false;
+        }
+
+        $sn = array_map('intval', explode('-', (string) $file['col_sn']));
+        $ofsn = $sn[0] ?? 0;
+        if ($ofsn <= 0) {
+            return false;
+        }
+        $sql = 'SELECT COUNT(*) FROM `' . $xoopsDB->prefix('tad_form_main') . '` WHERE `ofsn`=?';
+        $result = Utility::query($sql, 'i', [$ofsn]) or Utility::web_error($sql, __FILE__, __LINE__, true);
+        list($form_exists) = $xoopsDB->fetchRow($result);
+        if (empty($form_exists)) {
+            return false;
+        }
+
+        // 表單擁有者與站長可下載該表單的所有附件
+        if (self::chk_is_adm('my_form', $ofsn, __FILE__, __LINE__, 'return')) {
+            return true;
+        }
+
+        $form = Tad_form_main::get(['ofsn' => $ofsn], ['can_fill', 'can_view_result']);
+
+        // 表單本身的附件：可填寫或可看結果的群組才能下載
+        if ('ofsn' === $file['col_name']) {
+            return !empty($form['can_fill']) || (!empty($form['show_result']) && !empty($form['can_view_result']));
+        }
+
+        if ('ofsn-csn-ssn' !== $file['col_name'] || count($sn) !== 3) {
+            return false;
+        }
+        list(, $csn, $ssn) = $sn;
+
+        // 填報者本人
+        $now_uid = $xoopsUser ? (int) $xoopsUser->uid() : 0;
+        if ($now_uid > 0) {
+            $sql = 'SELECT `uid` FROM `' . $xoopsDB->prefix('tad_form_fill') . '` WHERE `ssn`=? AND `ofsn`=?';
+            $result = Utility::query($sql, 'ii', [$ssn, $ofsn]) or Utility::web_error($sql, __FILE__, __LINE__, true);
+            list($fill_uid) = $xoopsDB->fetchRow($result);
+            if ((int) $fill_uid === $now_uid) {
+                return true;
+            }
+        }
+
+        // 可看結果的群組：只能下載公開欄位的附件
+        if (!empty($form['show_result']) && !empty($form['can_view_result'])) {
+            $sql = 'SELECT `public` FROM `' . $xoopsDB->prefix('tad_form_col') . '` WHERE `csn`=? AND `ofsn`=?';
+            $result = Utility::query($sql, 'ii', [$csn, $ofsn]) or Utility::web_error($sql, __FILE__, __LINE__, true);
+            list($public) = $xoopsDB->fetchRow($result);
+            return 1 === (int) $public;
+        }
+
+        return false;
+    }
+
+    // 刪除附件：先查出 files_sn 再逐筆刪除
+    // （TadUpFiles::del_files() 以 col_sn 刪除時會把 col_sn 當整數綁定，"5-3-7" 會變成 5 而誤刪整張表單的附件，故不使用）
+    public static function del_files($col_name, $col_sn_arr = [])
+    {
+        global $xoopsDB;
+
+        $col_sn_arr = array_values(array_unique(array_map('strval', (array) $col_sn_arr)));
+        if (empty($col_sn_arr)) {
+            return 0;
+        }
+
+        $placeholders = implode(',', array_fill(0, count($col_sn_arr), '?'));
+        $sql = 'SELECT `files_sn` FROM `' . $xoopsDB->prefix('tad_form_files_center') . "` WHERE `col_name`=? AND `col_sn` IN ({$placeholders})";
+        $result = Utility::query($sql, str_repeat('s', count($col_sn_arr) + 1), array_merge([(string) $col_name], $col_sn_arr)) or Utility::web_error($sql, __FILE__, __LINE__, true);
+
+        $files_sn_arr = [];
+        while (list($files_sn) = $xoopsDB->fetchRow($result)) {
+            $files_sn_arr[] = (int) $files_sn;
+        }
+
+        $del_amount = 0;
+        foreach ($files_sn_arr as $files_sn) {
+            $TadUpFiles = new TadUpFiles('tad_form');
+            // 呼叫端已完成權限檢查；填報附件可能由其他使用者上傳，故強制刪除
+            $TadUpFiles->set_var('allow_guest', true);
+            $del_amount += (int) $TadUpFiles->del_files($files_sn, '', true);
+        }
+
+        return $del_amount;
     }
 
     // 會改變資料的操作：只接受 POST，並驗證 XOOPS Token

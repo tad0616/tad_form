@@ -44,6 +44,9 @@ if ($ofsn) {
 switch ($op) {
     //下載檔案
     case "tufdl":
+        if (!Tools::can_download($files_sn)) {
+            redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
+        }
         $TadUpFiles = new TadUpFiles("tad_form");
         $TadUpFiles->add_file_counter($files_sn);
         exit;
