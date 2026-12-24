@@ -149,3 +149,4 @@ define('_MD_TAD_FORM_CAPTCHA_QUESTION', '請計算 %1$d 加 %2$d 等於多少，
 define('_MD_TAD_FORM_VISITORS_FILL', '訪客可填寫');
 define('_MD_TAD_FORM_CANT_UPLOAD', '填報訪客可填寫，資安因素，不開放上傳功能');
 define('_MD_TAD_FORM_LIST', '表單一覽');
+define('_MD_TAD_FORM_NEED_TADTOOLS', '此功能需要 TadTools 4.1.3 以上版本，請先升級 TadTools 模組。');

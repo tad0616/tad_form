@@ -147,3 +147,4 @@ define('_MD_TAD_FORM_CAPTCHA_QUESTION', 'What is %1$d plus %2$d? Please enter th
 define('_MD_TAD_FORM_VISITORS_FILL', 'Visitors can fill in');
 define('_MD_TAD_FORM_CANT_UPLOAD', 'Visitors can fill in the form, information security factors, do not open the upload function');
 define('_MD_TAD_FORM_LIST', 'List of Forms');
+define('_MD_TAD_FORM_NEED_TADTOOLS', 'This feature requires TadTools 4.1.3 or later. Please upgrade the TadTools module first.');

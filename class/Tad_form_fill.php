@@ -6,7 +6,7 @@ use XoopsModules\Tadtools\DataList;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\My97DatePicker;
 use XoopsModules\Tadtools\SweetAlert2;
-use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_form\Tad_form_main;
 use XoopsModules\Tad_form\Tad_form_value;
@@ -478,16 +478,19 @@ class Tad_form_fill
         }
 
         //再存填寫資料
-        $data_arr = [];
+        $data_arr = $upload_errors = [];
         foreach ($ans as $csn => $val) {
             $csn = (int) $csn;
             if (!isset($col_kind[$csn]) || isset($data_arr[$csn])) {
                 continue;
             }
             if ('upload' === $col_kind[$csn]) {
-                $TadUpFiles = new TadUpFiles("tad_form", "/{$ofsn}/{$csn}");
-                $TadUpFiles->set_col('ofsn-csn-ssn', "{$ofsn}-{$csn}-{$ssn}");
-                $TadUpFiles->upload_file("upload{$csn}", 1980, 480, '', '', true);
+                // 檔案不合格時先存完其他答案，最後再提示
+                try {
+                    Tad_form_value::files($ofsn, $csn, $ssn)->saveForm("upload{$csn}", maxWidth: 1980, thumbWidth: 480, description: '');
+                } catch (TadFilesException $e) {
+                    $upload_errors[] = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+                }
                 $value = "upload{$csn}";
             } elseif (is_array($val)) {
                 $value = implode(';', array_map('strval', array_filter($val, 'is_scalar')));
@@ -514,6 +517,10 @@ class Tad_form_fill
         Tad_form_value::store($data_arr2, 'REPLACE', true);
 
         $code = self::get($ofsn, ['ofsn' => $ofsn, 'ssn' => $ssn], [], 'read', 'code');
+
+        if (!empty($upload_errors)) {
+            redirect_header("index.php?op=tad_form_fill_create&ofsn={$ofsn}&ssn={$ssn}&code={$code}", 5, implode('<br>', $upload_errors));
+        }
 
         return [$ssn, $code];
     }
@@ -653,10 +660,11 @@ class Tad_form_fill
             }
             $new_content = str_replace('{name}', $form['all_apply'][$ssn]['man_name'], $content);
             foreach ($form['col'] as $csn => $col) {
-                $col_ans = (string) ($form['all_apply'][$ssn]['ans'][$csn] ?? '');
-                // 填答內容放進 HTML 信件前先跳脫（上傳欄位為系統產生的 HTML）
-                if ('upload' !== $col['kind']) {
-                    $col_ans = htmlspecialchars($col_ans, ENT_QUOTES, 'UTF-8');
+                // 填答內容放進 HTML 信件前先跳脫，上傳欄位改成附件連結
+                if ('upload' === $col['kind']) {
+                    $col_ans = Tad_form_value::mail_files($ofsn, $csn, $ssn);
+                } else {
+                    $col_ans = htmlspecialchars((string) ($form['all_apply'][$ssn]['ans'][$csn] ?? ''), ENT_QUOTES, 'UTF-8');
                 }
                 $new_content = str_replace("{{$col['title']}}", $col_ans, $new_content);
             }

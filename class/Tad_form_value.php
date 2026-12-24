@@ -3,7 +3,6 @@
 namespace XoopsModules\Tad_form;
 
 use XoopsModules\Tadtools\SweetAlert;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_form\Tools;
 
@@ -36,6 +35,24 @@ class Tad_form_value
         'pass' => ['val'], //不予過濾的欄位
         'explode' => [], //用分號隔開的欄位
     ];
+
+    //某筆填報某個上傳欄位的附件 Tad_form_value::files()
+    public static function files($ofsn, $csn, $ssn, $download_page = '')
+    {
+        return Tools::tad_files("/{$ofsn}/{$csn}")->with(downloadPage: $download_page)->item('ofsn-csn-ssn', "{$ofsn}-{$csn}-{$ssn}");
+    }
+
+    //信件中的附件清單，信件無法使用網頁的下載按鈕，改用完整網址的連結 Tad_form_value::mail_files()
+    public static function mail_files($ofsn, $csn, $ssn)
+    {
+        $links = [];
+        foreach (self::files($ofsn, $csn, $ssn, XOOPS_URL . '/modules/tad_form/index.php')->files() as $file) {
+            $url = $file->isImage() ? $file->url() : $file->downloadUrl();
+            $links[] = '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($file->originalName, ENT_QUOTES, 'UTF-8') . '</a>';
+        }
+
+        return implode('<br>', $links);
+    }
 
     //列出所有 Tad_form_value::index() 資料
     public static function index($ofsn, $where_arr = [], $other_arr = [], $view_cols = [], $order_arr = [], $key_name = '', $amount = '')
@@ -96,9 +113,7 @@ class Tad_form_value
             }
 
             if ($data['val'] == "upload{$data['csn']}") {
-                $TadUpFiles = new TadUpFiles("tad_form", "/{$ofsn}/{$data['csn']}");
-                $TadUpFiles->set_col('ofsn-csn-ssn', "{$ofsn}-{$data['csn']}-{$data['ssn']}");
-                $data['val'] = $TadUpFiles->show_files("upload{$data['csn']}", true, 'filename', true, false);
+                $data['val'] = self::files($ofsn, $data['csn'], $data['ssn'])->render('filename');
             }
 
             $new_key = $key_name ? $data[$key_name] : $i;
@@ -165,9 +180,7 @@ class Tad_form_value
         $data = Tools::filter_all_data($filter, $data, self::$filter_arr);
 
         if ($data['val'] == "upload{$data['csn']}") {
-            $TadUpFiles = new TadUpFiles("tad_form", "/{$ofsn}/{$data['csn']}");
-            $TadUpFiles->set_col('ofsn-csn-ssn', "{$ofsn}-{$data['csn']}-{$data['ssn']}");
-            $data['val'] = $TadUpFiles->show_files("upload{$data['csn']}", true, 'filename', true, false);
+            $data['val'] = self::files($ofsn, $data['csn'], $data['ssn'])->render('filename');
         }
 
         foreach (self::$filter_arr['explode'] as $item) {
@@ -291,13 +304,7 @@ class Tad_form_value
                 break;
 
             case 'upload':
-                $TadUpFiles = new TadUpFiles("tad_form", "/{$ofsn}/{$csn}");
-                if ($chk and empty($db_ans)) {
-                    $TadUpFiles->set_var('require', true);
-                }
-                $TadUpFiles->set_var("show_tip", false);
-                $TadUpFiles->set_col('ofsn-csn-ssn', "{$ofsn}-{$csn}-{$ssn}");
-                $up_form = $TadUpFiles->upform('list', "upload{$csn}", '', true, $size);
+                $up_form = self::files($ofsn, $csn, $ssn)->form("upload{$csn}", edit: 'list', accept: (string) $size, required: (bool) $chk, hint: false, id: "tf{$csn}");
 
                 $main = "<label for='tf{$csn}' class='sr-only visually-hidden'>{$title}</label>$up_form
                 <input type='hidden' name='ans[{$csn}]' value='upload{$csn}'>

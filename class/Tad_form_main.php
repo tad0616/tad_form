@@ -7,7 +7,6 @@ use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\My97DatePicker;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\SweetAlert2;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_form\Tad_form_col;
 use XoopsModules\Tad_form\Tad_form_fill;
@@ -45,6 +44,12 @@ class Tad_form_main
 
     // 新增／更新時允許寫入的欄位
     public static $form_cols = ['title', 'start_date', 'end_date', 'content', 'enable', 'sign_group', 'kind', 'adm_email', 'captcha', 'show_result', 'view_result_group', 'multi_sign'];
+
+    //表單本身的附件 Tad_form_main::files()
+    private static function files($ofsn)
+    {
+        return Tools::tad_files("/{$ofsn}")->item('ofsn', $ofsn);
+    }
 
     //列出所有 Tad_form_main::index() 資料
     public static function index($where_arr = [], $other_arr = [], $view_cols = [], $order_arr = [], $key_name = '', $amount = '')
@@ -158,10 +163,7 @@ class Tad_form_main
             }
 
             if (!empty($data) && (in_array('files', $other_arr) || in_array('all', $other_arr))) {
-                $TadUpFiles = new TadUpFiles("tad_form");
-                $TadUpFiles->set_dir('subdir', '/' . $data['ofsn']);
-                $TadUpFiles->set_col("ofsn", $data['ofsn']);
-                $data['files'] = $TadUpFiles->show_files('ofsn', true, 'filename', true, false);
+                $data['files'] = self::files($data['ofsn'])->render('filename');
             }
 
             $new_key = $key_name ? $data[$key_name] : $i;
@@ -276,10 +278,7 @@ class Tad_form_main
         }
 
         if (!empty($data) && (in_array('files', $other_arr) || in_array('all', $other_arr))) {
-            $TadUpFiles = new TadUpFiles("tad_form");
-            $TadUpFiles->set_dir('subdir', '/' . $data['ofsn']);
-            $TadUpFiles->set_col("ofsn", $data['ofsn']);
-            $data['files'] = $TadUpFiles->show_files('ofsn', true, 'filename', true, false);
+            $data['files'] = self::files($data['ofsn'])->render('filename');
         }
 
         foreach (self::$filter_arr['explode'] as $item) {
@@ -368,17 +367,8 @@ class Tad_form_main
         Utility::token_form();
 
         //上傳表單
-        $TadUpFiles = new TadUpFiles("tad_form");
-        $TadUpFiles->set_dir('subdir', '/' . $ofsn);
-        $TadUpFiles->set_var("show_tip", false);
-        $TadUpFiles->set_col("ofsn", $ofsn);
-        $tad_form_upform = $TadUpFiles->upform(true, "ofsn", "", true, '.pdf,.jpg,.png,.tiff,.gif,.doc,.docx,.odt', false);
+        $tad_form_upform = self::files($ofsn)->form('ofsn', accept: '.pdf,.jpg,.png,.tiff,.gif,.doc,.docx,.odt', thumbs: false, hint: false);
         $xoopsTpl->assign('tad_form_upform', $tad_form_upform);
-        // $rule = $TadUpFiles->show_files("rule", false, "filename", false, false, null, null, true);
-
-        // $rule = $TadUpFiles->list_del_file('list', true, [], true, false);
-
-        // $xoopsTpl->assign('rule', $rule);
     }
 
     //新增資料到 tad_form_main 中
@@ -419,10 +409,7 @@ class Tad_form_main
         //取得最後新增資料的流水編號
         $ofsn = $xoopsDB->getInsertId();
 
-        $TadUpFiles = new TadUpFiles("tad_form");
-        $TadUpFiles->set_dir('subdir', '/' . $ofsn);
-        $TadUpFiles->set_col("ofsn", $ofsn);
-        $TadUpFiles->upload_file('ofsn', '', '', '', '', true);
+        self::files($ofsn)->saveFormOrRedirect('ofsn', description: '');
 
         Tools::get_session(true);
         return $ofsn;
@@ -476,10 +463,7 @@ class Tad_form_main
 
         $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__, true);
 
-        $TadUpFiles = new TadUpFiles("tad_form");
-        $TadUpFiles->set_dir('subdir', '/' . $where_arr['ofsn']);
-        $TadUpFiles->set_col("ofsn", $where_arr['ofsn']);
-        $TadUpFiles->upload_file('ofsn', '', '', '', '', true);
+        self::files($where_arr['ofsn'])->saveFormOrRedirect('ofsn', description: '');
 
         Tools::get_session(true);
 

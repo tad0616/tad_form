@@ -3,7 +3,7 @@
 namespace XoopsModules\Tad_form;
 
 use XoopsModules\Tadtools\AccessibilityFixer;
-use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_form\Tad_form_main;
 
@@ -13,6 +13,17 @@ use XoopsModules\Tad_form\Tad_form_main;
 class Tools
 {
     public static $int_col = ['csn', 'ofsn', 'sort', 'ssn', 'uid'];
+
+    // 附件工具，tadtools 版本不足時提示升級
+    public static function tad_files($subdir = '')
+    {
+        if (!class_exists(TadFiles::class)) {
+            xoops_loadLanguage('main', 'tad_form');
+            redirect_header(XOOPS_URL . '/', 5, _MD_TAD_FORM_NEED_TADTOOLS);
+        }
+
+        return TadFiles::module('tad_form', $subdir, forceDownload: true);
+    }
 
     // 變數過濾
     // $mode：read（輸出）、edit（表單預設值）、write（組進 SQL 字串，會跳脫）、
@@ -303,35 +314,11 @@ class Tools
         return false;
     }
 
-    // 刪除附件：先查出 files_sn 再逐筆刪除
-    // （TadUpFiles::del_files() 以 col_sn 刪除時會把 col_sn 當整數綁定，"5-3-7" 會變成 5 而誤刪整張表單的附件，故不使用）
+    // 刪除附件，回傳刪除的檔案數
     public static function del_files($col_name, $col_sn_arr = [])
     {
-        global $xoopsDB;
-
-        $col_sn_arr = array_values(array_unique(array_map('strval', (array) $col_sn_arr)));
-        if (empty($col_sn_arr)) {
-            return 0;
-        }
-
-        $placeholders = implode(',', array_fill(0, count($col_sn_arr), '?'));
-        $sql = 'SELECT `files_sn` FROM `' . $xoopsDB->prefix('tad_form_files_center') . "` WHERE `col_name`=? AND `col_sn` IN ({$placeholders})";
-        $result = Utility::query($sql, str_repeat('s', count($col_sn_arr) + 1), array_merge([(string) $col_name], $col_sn_arr)) or Utility::web_error($sql, __FILE__, __LINE__, true);
-
-        $files_sn_arr = [];
-        while (list($files_sn) = $xoopsDB->fetchRow($result)) {
-            $files_sn_arr[] = (int) $files_sn;
-        }
-
-        $del_amount = 0;
-        foreach ($files_sn_arr as $files_sn) {
-            $TadUpFiles = new TadUpFiles('tad_form');
-            // 呼叫端已完成權限檢查；填報附件可能由其他使用者上傳，故強制刪除
-            $TadUpFiles->set_var('allow_guest', true);
-            $del_amount += (int) $TadUpFiles->del_files($files_sn, '', true);
-        }
-
-        return $del_amount;
+        // 呼叫端已完成權限檢查；填報附件可能由其他使用者上傳，故強制刪除
+        return self::tad_files()->with(guests: true)->items($col_name, (array) $col_sn_arr)->deleteAll(force: true)->count();
     }
 
     // 會改變資料的操作：只接受 POST，並驗證 XOOPS Token
@@ -389,8 +376,10 @@ class Tools
             $all_ans = "";
             $i       = 1;
             foreach ($fill['ans'] as $csn => $val) {
-                // 上傳欄位為 TadUpFiles 產生的 HTML，其餘填答內容一律跳脫
-                if ('upload' !== ($fill['form']['col'][$csn]['kind'] ?? '')) {
+                // 上傳欄位改成附件連結，其餘填答內容一律跳脫
+                if ('upload' === ($fill['form']['col'][$csn]['kind'] ?? '')) {
+                    $val = Tad_form_value::mail_files($ofsn, $csn, $fill['ssn']);
+                } else {
                     $val = htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8');
                 }
                 $all_ans .= "

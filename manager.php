@@ -2,7 +2,6 @@
 
 use Xmf\Request;
 use XoopsModules\Tadtools\BootstrapTable;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_form\Tad_form_col;
 use XoopsModules\Tad_form\Tad_form_fill;
@@ -42,14 +41,12 @@ if ($ofsn) {
 }
 
 switch ($op) {
-    //下載檔案（依附件所屬表單／填報檢查權限，並強制串流下載避免留下公開暫存檔）
+    //下載檔案（依附件所屬表單／填報檢查權限）
     case "tufdl":
         if (!Tools::can_download($files_sn)) {
             redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
         }
-        $TadUpFiles = new TadUpFiles("tad_form");
-        $TadUpFiles->add_file_counter($files_sn, false, true);
-        exit;
+        Tools::tad_files()->downloadOrRedirect($files_sn);
 
     //預設動作
     case 'tad_form_main_create':

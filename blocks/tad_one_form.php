@@ -1,6 +1,6 @@
 <?php
 use XoopsModules\Tadtools\Utility;
-if (!class_exists('XoopsModules\Tadtools\TadUpFiles')) {
+if (!class_exists('XoopsModules\Tadtools\Utility')) {
     require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }
 use XoopsModules\Tad_form\Tad_form_fill;
@@ -24,8 +24,9 @@ function tad_one_form($options)
         }
 
         $block['form'] = Tad_form_main::get(['ofsn' => $ofsn, 'enable' => 1, "start_date < '{$today}'", "end_date > '{$today}'"], ['fill_count', 'can_fill', 'can_view_result']);
-        $block['fill'] = $options[1];
-        if ($options[1] == '1') {
+        // tadtools 版本不足時改顯示填寫連結，避免首頁不斷被導向升級提示
+        $block['fill'] = class_exists('XoopsModules\Tadtools\TadFiles') ? $options[1] : 0;
+        if ($block['fill'] == '1') {
             Tad_form_fill::create($ofsn, $fill['ssn'] ?? 0, $fill['code'] ?? '', 'return');
         }
 
