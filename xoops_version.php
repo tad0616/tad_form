@@ -5,7 +5,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = _MI_TAD_FORM_NAME;
 // $modversion['version'] = 3.7;
-$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '4.2.0-Stable' : '4.2';
+$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '4.2.1-Stable' : '4.21';
 $modversion['description'] = _MI_TAD_FORM_DESC;
 $modversion['author'] = _MI_TAD_FORM_AUTHOR;
 $modversion['credits'] = _MI_TAD_FORM_CREDITS;
@@ -17,7 +17,7 @@ $modversion['dirname'] = basename(__DIR__);
 
 //---模組狀態資訊---//
 // release: 2026-12-24 v4.2.0
-$modversion['release_date'] = '2026-12-24';
+$modversion['release_date'] = '2026-12-27'; // release: 2026-12-27 v4.2.1
 $modversion['module_website_url'] = 'https://tad0616.net/';
 $modversion['module_website_name'] = _MI_TAD_WEB;
 $modversion['module_status'] = 'release';

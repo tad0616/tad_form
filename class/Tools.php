@@ -18,6 +18,12 @@ class Tools
     public static function tad_files($subdir = '')
     {
         if (!class_exists(TadFiles::class)) {
+            $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+            if (is_file($autoloader)) {
+                require $autoloader;
+            }
+        }
+        if (!class_exists(TadFiles::class)) {
             xoops_loadLanguage('main', 'tad_form');
             redirect_header(XOOPS_URL . '/', 5, _MD_TAD_FORM_NEED_TADTOOLS);
         }
