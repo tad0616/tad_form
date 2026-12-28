@@ -1,6 +1,7 @@
-Tad Form 4.2.1 (released on 2026-12-27)
+Tad Form 4.2.1 (released on 2026-12-28)
 ====================================
 1. Fixed an issue where the module falsely prompted to upgrade TadTools even when a newer version was already installed
+2. Fix XOOPS 2.7.7 autoloader compatibility for module and tadtools classes
 
 Tad Form 4.2 (released on 2026-12-24)
 ====================================
