@@ -179,7 +179,15 @@ class Tools
             }
 
             if (!isset($_SESSION['tad_form_manager']) or $force) {
-                $_SESSION['tad_form_manager'] = Utility::power_chk('tad_form_post', 1, 0, true, 'tad_form');
+                if (!class_exists(Utility::class)) {
+                    $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+                    if (is_file($autoloader)) {
+                        require $autoloader;
+                    }
+                }
+                $_SESSION['tad_form_manager'] = class_exists(Utility::class)
+                    ? Utility::power_chk('tad_form_post', 1, 0, true, 'tad_form')
+                    : false;
             }
 
             //目前登入者（不保留密碼雜湊）

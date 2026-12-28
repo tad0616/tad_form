@@ -1,5 +1,11 @@
 <?php
 use XoopsModules\Tad_form\Tad_form_main;
+if (!class_exists('XoopsModules\Tadtools\Utility')) {
+    $tadtools_autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+    if (is_file($tadtools_autoloader)) {
+        require $tadtools_autoloader;
+    }
+}
 if (!class_exists('XoopsModules\Tad_form\Tad_form_main')) {
     require XOOPS_ROOT_PATH . '/modules/tad_form/preloads/autoloader.php';
 }
